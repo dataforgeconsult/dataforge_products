@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Data Engineering Solutions | Real Estate (Nigeria & Global)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fc;
+            color: #1a2c3e;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header / hero */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0B2B40, #1C6E5C);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero .tagline {
+            font-size: 1.2rem;
+            color: #2c5a6e;
+            max-width: 720px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+
+        .badge-nigeria, .badge-global {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .badge-nigeria {
+            background: #EAB30820;
+            color: #A16207;
+            border-left: 3px solid #EAB308;
+        }
+
+        .badge-global {
+            background: #2563EB20;
+            color: #1E40AF;
+            border-left: 3px solid #2563EB;
+        }
+
+        /* card layout */
+        .solutions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 3rem;
+        }
+
+        .solution-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02), 0 2px 6px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2edf2;
+        }
+
+        .solution-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.12);
+            border-color: #cbdde6;
+        }
+
+        .card-header {
+            padding: 1.4rem 1.5rem 0.8rem 1.5rem;
+            border-bottom: 1px solid #eef3f8;
+        }
+
+        .card-header h3 {
+            font-size: 1.45rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .problem-tag {
+            font-size: 0.7rem;
+            background: #f1f5f9;
+            color: #334155;
+            border-radius: 24px;
+            padding: 0.2rem 0.65rem;
+            font-weight: 500;
+        }
+
+        .impact-list {
+            background: #F9FDFE;
+            margin: 1rem 1.5rem;
+            padding: 0.8rem 1rem;
+            border-radius: 18px;
+            list-style: none;
+            font-size: 0.85rem;
+        }
+
+        .impact-list li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .impact-list i {
+            color: #1C6E5C;
+            width: 20px;
+            font-size: 0.8rem;
+        }
+
+        .tech-stack {
+            padding: 0.8rem 1.5rem 1.2rem 1.5rem;
+            border-top: 1px dashed #dce9ef;
+            font-size: 0.75rem;
+            background: #fefefe;
+            color: #3a6b7c;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .tech-stack span {
+            background: #EFF6FA;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            font-family: monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .regions {
+            padding: 0 1.5rem 0.8rem 1.5rem;
+            display: flex;
+            gap: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .summary-table-section {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem;
+            margin-top: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #e2edf2;
+            overflow-x: auto;
+        }
+
+        .summary-table-section h2 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 8px;
+            background: #EFF6FA;
+            font-weight: 600;
+            color: #144e5c;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e9f0f4;
+        }
+
+        .check-yes {
+            color: #1C6E5C;
+            font-weight: 700;
+        }
+
+        .footer-note {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #4a6f80;
+            border-top: 1px solid #cde3ec;
+            padding-top: 1.8rem;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1.2rem;
+            }
+            .hero h1 {
+                font-size: 1.9rem;
+            }
+            .solutions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn-download {
+            background: #1C6E5C;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-download:hover {
+            background: #0f4e40;
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body>
+<div style="background:#0A2540;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:Inter,'Segoe UI',sans-serif;font-size:.85rem;"><a href="https://dataforgeconsult.github.io/" style="color:#fff;text-decoration:none;font-weight:700;">&#8592; DataForge Consulting</a><span style="opacity:.75">Product suite &#183; live preview</span><a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none;">All products &#8594;</a></div>
+<div class="container" id="reportContainer">
+    <div class="hero">
+        <h1>🏘️ Data engineering solutions <br> for Real Estate (Nigeria + Global)</h1>
+        <div class="tagline">Major data problems → production-ready pipelines, analytics & intelligent systems</div>
+        <a href="mailto:info@dataforgenigeria.com?subject=Demo%20request%3A%20Real%20Estate%20Data%20Suite" style="background:#1C6E5C;color:#fff;padding:.6rem 1.5rem;border-radius:40px;font-weight:600;text-decoration:none;display:inline-flex;gap:8px;align-items:center;margin-top:1rem">Request full demo</a>
+    </div>
+
+    <!-- Solutions grid -->
+    <div class="solutions-grid">
+        <!-- 1. Entity resolution -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>📌 Entity Resolution & Data Lakehouse <span class="problem-tag">fragmented data</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Unified property schema from PDFs, CRMs, land registries. Fuzzy matching + geocoding to deduplicate records.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Single source of truth for listings</li>
+                <li><i class="fas fa-check-circle"></i> Eliminates double counting & valuation errors</li>
+            </ul>
+            <div class="tech-stack"><span>Delta Lake</span><span>Apache Spark</span><span>PostGIS</span><span>FuzzyWuzzy</span></div>
+        </div>
+
+        <!-- 2. Blockchain Land Title (Nigeria) -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>🔗 Blockchain Land Registry <span class="problem-tag">title fraud</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (acute)</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Digitized physical records + OCR + hashed titles on permissioned blockchain. Immutable audit trail.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Reduces land disputes & forgery</li>
+                <li><i class="fas fa-check-circle"></i> Enables title insurance & faster due diligence</li>
+            </ul>
+            <div class="tech-stack"><span>Hyperledger Fabric</span><span>IPFS</span><span>OCR/Tesseract</span><span>Node.js</span></div>
+        </div>
+
+        <!-- 3. Rent default prediction -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>📉 Rent Default Prediction + ML <span class="problem-tag">cash flow volatility</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Tenant payment behavior, mobile money logs & utility histories → 30-day default probability scoring.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Reduce bad debt by 20-30%</li>
+                <li><i class="fas fa-check-circle"></i> Dynamic deposit & reminder automation</li>
+            </ul>
+            <div class="tech-stack"><span>Feast Feature Store</span><span>XGBoost</span><span>Kafka</span><span>dbt</span></div>
+        </div>
+
+        <!-- 4. AVM Nigeria -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>🏠 Automated Valuation Model (AVM) <span class="problem-tag">slow manual valuation</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (critical)</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Geospatial + scrapped listings + land rates → hedonic XGBoost model. Instant API-based valuation.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> 2 weeks → under 1 day underwriting</li>
+                <li><i class="fas fa-check-circle"></i> Drives mortgage market growth</li>
+            </ul>
+            <div class="tech-stack"><span>PostGIS</span><span>PyTorch</span><span>OpenStreetMap</span><span>FastAPI</span></div>
+        </div>
+
+        <!-- 5. Vacancy analytics IoT -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>📊 Vacancy Intelligence (IoT) <span class="problem-tag">unused properties</span></h3>
+                <div class="regions"><span class="badge-global">🌍 Global</span><span class="badge-nigeria">🇳🇬 Commercial</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Stream utility sensor data → vacancy flag + lease schedule match → predictive listing recommendation.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Reduces holding costs by 15-25%</li>
+                <li><i class="fas fa-check-circle"></i> Improves leasing agent efficiency</li>
+            </ul>
+            <div class="tech-stack"><span>MQTT</span><span>InfluxDB</span><span>Kafka Streams</span><span>Superset</span></div>
+        </div>
+
+        <!-- 6. Maintenance streaming -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>🛠️ Real-time Maintenance Dispatch <span class="problem-tag">inefficient repairs</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">WhatsApp/email/voice → NLP classification (plumbing/electrical) → priority-based dispatching SLA tracker.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Reduces average repair time by 40%</li>
+                <li><i class="fas fa-check-circle"></i> Higher tenant retention</li>
+            </ul>
+            <div class="tech-stack"><span>Twilio API</span><span>Hugging Face (zero-shot)</span><span>Kafka</span><span>PostgreSQL</span></div>
+        </div>
+
+        <!-- 7. Hedonic price index -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>📈 Real Estate Index Pipeline <span class="problem-tag">missing benchmarks</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (high)</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Repeat-sales & rental data from agents, propertytech platforms → hedonic regression monthly index.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Attracts pension funds & foreign capital</li>
+                <li><i class="fas fa-check-circle"></i> Institutional grade benchmark</li>
+            </ul>
+            <div class="tech-stack"><span>Pandas</span><span>Statsmodels</span><span>Prefect</span><span>API Gateway</span></div>
+        </div>
+
+        <!-- 8. Privacy data mesh -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>🔐 Privacy-Compliant Data Mesh <span class="problem-tag">NDPR / GDPR</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Domain-oriented ownership + PII tokenization (FPE) + policy engine for consent & audit trails.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> Avoids fines up to 2% annual revenue</li>
+                <li><i class="fas fa-check-circle"></i> Builds tenant trust & data governance</li>
+            </ul>
+            <div class="tech-stack"><span>Open Policy Agent</span><span>Vault</span><span>dbt Mesh</span><span>Snowflake</span></div>
+        </div>
+
+        <!-- 9. Offline-first sync Nigeria -->
+        <div class="solution-card">
+            <div class="card-header">
+                <h3>📱 Offline-First Sync Engine <span class="problem-tag">intermittent internet</span></h3>
+                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (infrastructure)</span></div>
+            </div>
+            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">SQLite + CRDTs for conflict-free merging. Agents capture data even with zero connectivity.</p></div>
+            <ul class="impact-list">
+                <li><i class="fas fa-check-circle"></i> 3× increase field data capture</li>
+                <li><i class="fas fa-check-circle"></i> Seamless background sync on reconnect</li>
+            </ul>
+            <div class="tech-stack"><span>CRDTs (Yjs)</span><span>SQLite</span><span>WatermelonDB</span><span>P2P sync</span></div>
+        </div>
+    </div>
+
+    <!-- summary table (project vs problem matrix) -->
+    <div class="summary-table-section">
+        <h2><i class="fas fa-table-list"></i> Solution Matrix – Market relevance & tech stack</h2>
+        <table>
+            <thead>
+                <tr><th>Data Engineering Project</th><th>Nigeria</th><th>Global</th><th>Core Stack</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Entity Resolution Lakehouse</td><td class="check-yes">✅✅</td><td class="check-yes">✅</td><td>Spark, Delta, Geocoding</td></tr>
+                <tr><td>Blockchain Land Registry</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>Hyperledger, IPFS, OCR</td></tr>
+                <tr><td>Rent Default Prediction</td><td class="check-yes">✅✅</td><td class="check-yes">✅</td><td>XGBoost, Feature Store, Kafka</td></tr>
+                <tr><td>Automated Valuation Model</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>PostGIS, PyTorch, FastAPI</td></tr>
+                <tr><td>Vacancy Analytics (IoT)</td><td class="check-yes">✅</td><td class="check-yes">✅✅</td><td>MQTT, InfluxDB, Anomaly detection</td></tr>
+                <tr><td>Maintenance Event Streaming</td><td class="check-yes">✅✅</td><td class="check-yes">✅</td><td>NLP, Kafka, Twilio</td></tr>
+                <tr><td>Hedonic Price Index</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>Pandas, Regression, API Gateway</td></tr>
+                <tr><td>Privacy Data Mesh</td><td class="check-yes">✅</td><td class="check-yes">✅✅</td><td>Tokenization, OPA, Vault</td></tr>
+                <tr><td>Offline-First Sync</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>CRDTs, SQLite, WatermelonDB</td></tr>
+            </tbody>
+        </table>
+        <p style="margin-top: 1.2rem; font-size: 0.75rem; color: #3c6e71;"><i class="fas fa-chart-line"></i> ✅✅✅ = extremely high impact / acute need  |  ✅✅ = strong fit  |  ✅ = applicable</p>
+    </div>
+
+    <section style="max-width:1200px;margin:3rem auto 0;padding:0 1.5rem"><h2 style="font-size:1.7rem;font-weight:700;color:#0B2B40;margin-bottom:.4rem">Deployment tiers</h2><p style="color:#4a6f80;font-size:.9rem;margin-bottom:1.4rem">Choose the scope that fits your stage — every tier ships on the same production architecture.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem"><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1C6E5C;font-size:1.05rem">Starter</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">One pipeline, one region, delivered in 90 days.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Entity resolution, AVM or price index — your choice</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>API access with documentation</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>90-day delivery, fixed scope</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Starter" style="background:#1C6E5C;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1C6E5C;font-size:1.05rem">Growth</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">Three integrated pipelines plus an operations dashboard.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Three solutions sharing one lakehouse</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Executive dashboard + quarterly model tuning</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Priority support</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Growth" style="background:#1C6E5C;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1C6E5C;font-size:1.05rem">Enterprise</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">The full nine-solution suite, operated for you.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>All nine solutions, dedicated environment</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>SLA-backed managed operations</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Custom integrations & data partnerships</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Enterprise" style="background:#1C6E5C;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div></div></section>
+    <div class="footer-note">
+        <i class="fas fa-database"></i> Production-ready data engineering patterns for Real Estate — from fraud-resistant land registries to AI-powered valuations.<br>
+        Designed for Nigerian market realities (offline-first, land title fragmentation) and global proptech scalability.
+    </div>
+</div>
+
+
+<div style="background:#0A2540;color:#94A9C0;padding:26px 20px;text-align:center;font-size:.8rem;margin-top:3rem;font-family:Inter,'Segoe UI',sans-serif;line-height:1.9"><strong style="color:#fff;font-size:.95rem">DataForge Consulting</strong> &#183; Product suite preview<br><a href="mailto:info@dataforgenigeria.com" style="color:#00C48C;text-decoration:none">info@dataforgenigeria.com</a> &#183; <a href="https://dataforgeconsult.github.io/" style="color:#5CA8FF;text-decoration:none">Main website</a> &#183; <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none">All products</a></div>
+</body>
+</html>

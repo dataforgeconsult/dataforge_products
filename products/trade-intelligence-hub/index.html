@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Trade Intelligence Hub (TIH) - Product Requirement Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f5;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            line-height: 1.5;
+            color: #1a2c3e;
+            padding: 2rem 1rem;
+        }
+
+        /* Document card container */
+        .prd-document {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            padding: 2rem 2.2rem;
+            transition: all 0.2s;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 1rem 0.8rem;
+            }
+            .prd-document {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #0A2B3E, #1C6E4A);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.25rem;
+        }
+
+        h2 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            border-left: 5px solid #1C6E4A;
+            padding-left: 1rem;
+            margin: 1.8rem 0 1rem 0;
+            color: #0f3b2c;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem 0;
+            color: #1c4e3a;
+            display: inline-block;
+            border-bottom: 2px solid #cbdcd0;
+            padding-bottom: 0.2rem;
+        }
+
+        .subhead {
+            font-size: 1rem;
+            color: #2c5a6e;
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid #dce5e9;
+            padding-bottom: 0.7rem;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #e9f1ef;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1c6e4a;
+        }
+
+        /* Cards / feature blocks */
+        .feature-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin: 1.2rem 0 1.5rem;
+        }
+
+        .feature-card {
+            background: #f9fbfc;
+            border-radius: 20px;
+            border: 1px solid #e2e9ed;
+            padding: 1.2rem 1.5rem;
+            transition: 0.1s linear;
+        }
+
+        .feature-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: inline-block;
+            background: #e1f0ea;
+            padding: 0.2rem 0.9rem;
+            border-radius: 30px;
+            margin-bottom: 0.75rem;
+            color: #155f44;
+        }
+
+        .feature-id {
+            font-family: monospace;
+            background: white;
+            border-radius: 20px;
+            padding: 0.1rem 0.6rem;
+            font-size: 0.75rem;
+            border: 1px solid #bfd4cb;
+            margin-left: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0 1.5rem;
+            font-size: 0.9rem;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        th {
+            background-color: #e9f2ef;
+            text-align: left;
+            padding: 12px 10px;
+            font-weight: 600;
+            color: #1a4d3a;
+        }
+
+        td {
+            border-bottom: 1px solid #e2e9ed;
+            padding: 10px 10px;
+            vertical-align: top;
+        }
+
+        .code-bg {
+            background: #f0f4f6;
+            font-family: 'SF Mono', monospace;
+            font-size: 0.8rem;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .status-mvp {
+            background: #fdefd4;
+            color: #b45f1b;
+            padding: 0.1rem 0.5rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.7rem;
+        }
+
+        hr {
+            margin: 2rem 0;
+            border: none;
+            height: 1px;
+            background: linear-gradient(to right, #cbdcd0, transparent);
+        }
+
+        footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #6f8f9c;
+            border-top: 1px solid #d8e4e8;
+            padding-top: 1.8rem;
+        }
+
+        .button-download {
+            background: #1c6e4a;
+            border: none;
+            color: white;
+            padding: 0.7rem 1.8rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-family: inherit;
+        }
+
+        .button-download:hover {
+            background: #0f5438;
+            transform: scale(0.98);
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .mo-row {
+            background: #fef7e0;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .button-download {
+                display: none;
+            }
+            .prd-document {
+                box-shadow: none;
+                padding: 0.2in;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div style="background:#0A2540;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:Inter,'Segoe UI',sans-serif;font-size:.85rem;"><a href="https://dataforgeconsult.github.io/" style="color:#fff;text-decoration:none;font-weight:700;">&#8592; DataForge Consulting</a><span style="opacity:.75">Product suite &#183; live preview</span><a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none;">All products &#8594;</a></div>
+<div class="prd-document" id="prdContent">
+    <div class="flex-between">
+        <div>
+            <h1>📊 Trade Intelligence Hub (TIH)</h1>
+            <div style="font-size: 1rem; font-weight: 500; color: #1e6a53;">Product Requirement Document · v1.0</div>
+        </div>
+        <div class="badge">📅 2026-05-01 | Data Engineering Product</div>
+    </div>
+    <div class="subhead">
+        <span>🎯 Status: Draft for Review · <strong>Nigeria + Global</strong> consumer goods</span>
+        <span>📁 Document ID: PRD_TIH_2026_01</span>
+    </div>
+
+    <!-- Executive Summary -->
+    <h2>📌 1. Executive Summary</h2>
+    <p><strong>Trade Intelligence Hub (TIH)</strong> is a modular data engineering product solving eight major data problems for consumer goods companies in Nigeria and worldwide. It delivers offline sales collection, informal trade entity resolution, counterfeit detection, cash reconciliation, cross-brand data mesh, real-time promotions, Scope 3 emissions tracking, and shelf stockout prediction. <strong>Key business value:</strong> 40–60% reduction in data falsification, 80% faster reconciliation, 5–10% margin lift, and CSRD/SEC-ready sustainability reporting.</p>
+
+    <h2>🎯 2. Vision & Scope</h2>
+    <p><strong>Vision:</strong> One unified platform bridging informal and formal retail, real-time and batch processing, from local Nigerian markets to global CPG enterprises.</p>
+    <p><strong>In Scope (v1.0):</strong> All eight features (F1–F8) as defined below. <strong>Out of Scope:</strong> Hardware manufacturing, full blockchain traceability (v2), payment processing core (integrated via APIs).</p>
+
+    <!-- Personas table -->
+    <h2>👥 3. Key User Personas</h2>
+    <table>
+        <thead><tr><th>Persona</th><th>Primary Goal</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Field Sales Agent (Nigeria)</td><td>Record stock/orders offline, avoid falsification flags</td></tr>
+            <tr><td>Informal Distributor</td><td>Get persistent ID for credit & restocking</td></tr>
+            <tr><td>Brand Protection Manager</td><td>Stop counterfeits within hours</td></tr>
+            <tr><td>Finance Ops Lead</td><td>Reconcile cash from thousands of agents</td></tr>
+            <tr><td>Global Data Architect</td><td>Query across acquired brands without custom ETL</td></tr>
+            <tr><td>Promotion Manager</td><td>Adjust daily pricing based on real-time signals</td></tr>
+            <tr><td>Sustainability Officer</td><td>Auditable Scope 3 emissions per SKU</td></tr>
+            <tr><td>Store Ops Manager</td><td>6-hour stockout alerts</td></tr>
+        </tbody>
+    </table>
+
+    <!-- Detailed features -->
+    <h2>⚙️ 4. Functional Requirements (8 Features)</h2>
+    <div class="feature-grid">
+        <div class="feature-card"><div class="feature-title">F1: Offline-First Mobile Pipeline <span class="feature-id">MUST</span></div><strong>Problem:</strong> Falsified/delayed last-mile sales data.<br>
+        <strong>Acceptance Criteria:</strong> Mobile app works 7+ days offline; sync auto-resolves conflicts; dashboard flags GPS-timestamp mismatches. <span class="code-bg">Stack: WatermelonDB → Kafka → Debezium → PostgreSQL</span></div>
+        <div class="feature-card"><div class="feature-title">F2: Entity Resolution for Informal Retailers <span class="feature-id">MUST</span></div><strong>Problem:</strong> No persistent retailer ID (kiosks, tables).<br>
+        <strong>AC:</strong> Pipeline clusters fuzzy names + geohash; outputs unique <code>retailer_id</code> and trust score. <span class="code-bg">Spark + Dedupe + PostGIS</span></div>
+        <div class="feature-card"><div class="feature-title">F3: Real-time Counterfeit Detection <span class="feature-id">MUST (lite MVP)</span></div><strong>Problem:</strong> Counterfeit goods in markets.<br>
+        <strong>AC:</strong> Duplicate batch codes across >100km within 1hr trigger alert to field rep. <span class="code-bg">Kafka → Flink (sliding window) → Merkle tree index</span></div>
+        <div class="feature-card"><div class="feature-title">F4: Cash Reconciliation Ledger <span class="feature-id">SHOULD Nigeria</span></div><strong>Problem:</strong> Weeks-long cash/agent reconciliation.<br>
+        <strong>AC:</strong> Match mobile money events + cash declarations; discrepancy alerts & predicted cash pickup. <span class="code-bg">Pulsar + Flink + BigQuery/S3+Athena</span></div>
+        <div class="feature-card"><div class="feature-title">F5: Logical Data Mesh (Acquisitions) <span class="feature-id">GLOBAL</span></div><strong>Problem:</strong> Siloed ERP/SAP/Oracle data.<br>
+        <strong>AC:</strong> Airbyte connectors + dbt domain models + OpenMetadata catalog; unified cross-brand queries. <span class="code-bg">Airbyte → Snowflake/BigQuery → dbt → OpenMetadata</span></div>
+        <div class="feature-card"><div class="feature-title">F6: Real-time Promotion Engine <span class="feature-id">COULD v1</span></div><strong>Problem:</strong> Batch promotions ignore daily changes.<br>
+        <strong>AC:</strong> Feature store (Feast) with rolling sales/competitor/weather; inference <50ms. <span class="code-bg">Kafka → Feast → Redis → FastAPI</span></div>
+        <div class="feature-card"><div class="feature-title">F7: Scope 3 Emissions Pipeline <span class="feature-id">GLOBAL</span></div><strong>Problem:</strong> Guesstimated carbon footprint for raw materials.<br>
+        <strong>AC:</strong> Join batch IDs → BOLs → GPS routes → emission zones; CSRD-compliant report. <span class="code-bg">Apache Sedona → Parquet → PowerBI</span></div>
+        <div class="feature-card"><div class="feature-title">F8: Shelf Stockout Prediction <span class="feature-id">COULD</span></div><strong>Problem:</strong> 8-10% sales loss from shelf-level stockouts.<br>
+        <strong>AC:</strong> Edge CV every 4h (TensorFlow Lite) + POS data → predict 6h ahead, 80% precision. <span class="code-bg">Delta Lake + XGBoost + Slack/WhatsApp alerts</span></div>
+    </div>
+
+    <!-- Non-functional table -->
+    <h2>⚡ 5. Non-Functional Requirements</h2>
+    <table>
+        <tr><th>Requirement</th><th>Target</th><th>Region Focus</th></tr>
+        <tr><td>Offline sync durability</td><td>7 days, 5000 records</td><td>Nigeria</td></tr>
+        <tr><td>Counterfeit alert latency</td><td>&lt;30 minutes</td><td>Global</td></tr>
+        <tr><td>Reconciliation window</td><td>&lt;4 hours</td><td>Nigeria</td></tr>
+        <tr><td>Data mesh query response (12mo agg)</td><td>&lt;5 seconds</td><td>Global</td></tr>
+        <tr><td>Model inference (promo)</td><td>&lt;100 ms per store</td><td>Global</td></tr>
+        <tr><td>Security & observability</td><td>RBAC, encryption, OpenTelemetry + Grafana</td><td>All regions</td></tr>
+    </table>
+
+    <h2>📊 6. Prioritization (MoSCoW)</h2>
+    <table>
+        <tr><th>Must Have (MVP Nigeria)</th><th>Should Have</th><th>Could Have</th></tr>
+        <tr><td>F1 (Offline sales), F2 (Retailer entity), F3 (Counterfeit basic batch)</td><td>F4 (Cash reconciliation), F5 (Data mesh base), F7 (Emissions simple)</td><td>F6 (Real-time promo), F8 (Stockout prediction)</td></tr>
+    </table>
+
+    <h2>📈 7. Success Metrics (KPIs – 6 months)</h2>
+    <table>
+        <tr><th>Feature</th><th>KPI Target</th></tr>
+        <tr><td>F1</td><td>40% reduction in falsified field reports</td></tr>
+        <tr><td>F2</td><td>70% of informal retailers have persistent ID</td></tr>
+        <tr><td>F3</td><td>Counterfeit detection TAT &lt;2 hours</td></tr>
+        <tr><td>F4</td><td>Reconciliation from 14 days → 4 hours</td></tr>
+        <tr><td>F5</td><td>Cross-brand report build: 3 weeks → 1 day</td></tr>
+        <tr><td>F6</td><td>Margin lift +5% from promotions</td></tr>
+        <tr><td>F7</td><td>Emissions accuracy within ±10% actual</td></tr>
+        <tr><td>F8</td><td>Stockout false positive rate &lt;20%</td></tr>
+    </table>
+
+    <h2>⚠️ 8. Dependencies & Risks</h2>
+    <table>
+        <tr><th>Risk</th><th>Mitigation</th></tr>
+        <tr><td>Mobile money API uptime (Nigeria)</td><td>Fallback SMS + manual reconciliation layer</td></tr>
+        <tr><td>Camera theft/power (F8)</td><td>Use cheap, non-networked cams + daily upload</td></tr>
+        <tr><td>Data mesh governance adoption</td><td>Start with 2 domains, certify data products</td></tr>
+        <tr><td>Offline sync conflicts</td><td>CRDTs in WatermelonDB</td></tr>
+    </table>
+
+    <h2>🗓️ 9. Release Roadmap</h2>
+    <table>
+        <tr><th>Phase</th><th>Timeline</th><th>Features</th><th>Region</th></tr>
+        <tr><td>Pilot</td><td>Month 1-2</td><td>F1, F2</td><td>Lagos, Nigeria (200 agents)</td></tr>
+        <tr><td>Nigeria Scale</td><td>Month 3-5</td><td>F1–F4</td><td>Nationwide</td></tr>
+        <tr><td>Global MVP</td><td>Month 6-7</td><td>F5, F6 (basic mesh)</td><td>Europe, Brazil</td></tr>
+        <tr><td>Full Release</td><td>Month 8-10</td><td>F7, F8 + advanced real-time</td><td>All regions</td></tr>
+    </table>
+
+    <h2>📎 10. Appendices & Technical Notes</h2>
+    <p>✔️ Detailed data models (ERD for offline sync), API specs for mobile money hooks (Paga/Opay), anomaly detection examples.<br>
+    ✔️ <strong>Explicit Nigeria context:</strong> F1, F2, F3 (lite) form MVP; cash reconciliation (F4) drives working capital.<br>
+    ✔️ <strong>Global drivers:</strong> F5 (data mesh) + F7 (emissions) are key for multinational enterprise deals.</p>
+    <hr>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div><strong>Approvals:</strong> Product Director _____, Eng Lead _____, Regional Head (Nigeria) _____</div>
+        <div class="badge">📄 Document version: 1.0 – ready for implementation</div>
+    </div>
+    <section style="max-width:1200px;margin:3rem auto 0;padding:0 1.5rem"><h2 style="font-size:1.7rem;font-weight:700;color:#0B2B40;margin-bottom:.4rem">Deployment tiers</h2><p style="color:#4a6f80;font-size:.9rem;margin-bottom:1.4rem">Choose the scope that fits your stage — every tier ships on the same production architecture.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem"><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1c6e4a;font-size:1.05rem">Field</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">The Nigeria MVP: F1–F3 for up to 200 agents.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Offline-first sales pipeline</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Retailer entity resolution</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Counterfeit detection (lite)</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Trade+Intelligence+Hub+%E2%80%94+Field" style="background:#1c6e4a;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1c6e4a;font-size:1.05rem">National</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">Nationwide rollout with cash reconciliation.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Modules F1–F5</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Cash reconciliation ledger (<4h window)</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Mobile-money integrations (Paga/Opay)</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Trade+Intelligence+Hub+%E2%80%94+National" style="background:#1c6e4a;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1c6e4a;font-size:1.05rem">Global</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">The full eight-module suite.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Data mesh across brands & ERPs</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Scope 3 emissions pipeline</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1c6e4a;font-weight:700">&#10003;</span><span>Shelf stockout prediction</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Trade+Intelligence+Hub+%E2%80%94+Global" style="background:#1c6e4a;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div></div></section>
+    <footer>
+        Trade Intelligence Hub © 2026 – Confidential. Builds offline-first, real-time & mesh capabilities for consumer goods.
+    </footer>
+</div>
+<div style="text-align: center; margin-top: 1.4rem;"><a href="mailto:info@dataforgenigeria.com?subject=Demo%20request%3A%20Trade%20Intelligence%20Hub" style="background:#1c6e4a;color:#fff;padding:.7rem 1.8rem;border-radius:40px;font-weight:600;text-decoration:none;display:inline-block">Request full demo</a></div>
+
+
+<div style="background:#0A2540;color:#94A9C0;padding:26px 20px;text-align:center;font-size:.8rem;margin-top:3rem;font-family:Inter,'Segoe UI',sans-serif;line-height:1.9"><strong style="color:#fff;font-size:.95rem">DataForge Consulting</strong> &#183; Product suite preview<br><a href="mailto:info@dataforgenigeria.com" style="color:#00C48C;text-decoration:none">info@dataforgenigeria.com</a> &#183; <a href="https://dataforgeconsult.github.io/" style="color:#5CA8FF;text-decoration:none">Main website</a> &#183; <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none">All products</a></div>
+</body>
+</html>

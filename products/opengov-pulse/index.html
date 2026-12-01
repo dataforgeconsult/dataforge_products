@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenGov Pulse (OGP) - Product Requirements Document (PRD)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background-color: #f0f4f8;
+            color: #1a2c3e;
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+
+        /* Document container */
+        .prd-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* Header section */
+        .prd-header {
+            background: linear-gradient(135deg, #0b2b3f 0%, #1b4f6e 100%);
+            color: white;
+            padding: 2.5rem 2.5rem 2rem 2.5rem;
+            border-bottom: 5px solid #3b9eff;
+        }
+
+        .prd-header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .prd-header .tagline {
+            font-size: 1.2rem;
+            opacity: 0.85;
+            margin-top: 0.25rem;
+            font-weight: 400;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            font-family: monospace;
+        }
+
+        /* Download button */
+        .download-area {
+            text-align: right;
+            padding: 1.5rem 2.5rem 0 2.5rem;
+            background-color: white;
+        }
+
+        .btn-download {
+            background-color: #1a5d8c;
+            border: none;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.7rem 1.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            font-family: inherit;
+        }
+
+        .btn-download:hover {
+            background-color: #0e4162;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        /* Content styling */
+        .prd-content {
+            padding: 2rem 2.5rem 3rem 2.5rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #dce5ef;
+            color: #0b3b4f;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 1.5rem 0 0.75rem 0;
+            color: #1f5e7e;
+        }
+
+        h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1rem 0 0.5rem 0;
+            color: #2c6e4f;
+        }
+
+        p, li {
+            font-size: 1rem;
+            color: #2c3e44;
+            margin-bottom: 0.75rem;
+        }
+
+        ul, ol {
+            margin: 0.5rem 0 1rem 1.8rem;
+        }
+
+        li {
+            margin-bottom: 0.4rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin: 1.8rem 0;
+        }
+
+        .module-card {
+            background: #f9fbfd;
+            border-radius: 20px;
+            padding: 1.3rem;
+            border-left: 5px solid #3b9eff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: 0.1s;
+        }
+
+        .module-card strong {
+            color: #1a5d8c;
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        th {
+            background-color: #e6f0f7;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #1a4c6e;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .badge {
+            background: #eef2ff;
+            color: #1f5e7e;
+            font-size: 0.8rem;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            font-weight: 500;
+        }
+
+        hr {
+            margin: 2rem 0;
+            border: none;
+            height: 1px;
+            background: #dce5ef;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #6c868e;
+            border-top: 1px solid #e0e9f0;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 680px) {
+            .prd-header h1 {
+                font-size: 2rem;
+            }
+            .prd-content {
+                padding: 1.5rem;
+            }
+            .download-area {
+                padding: 1rem 1.5rem 0 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div style="background:#0A2540;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:Inter,'Segoe UI',sans-serif;font-size:.85rem;"><a href="https://dataforgeconsult.github.io/" style="color:#fff;text-decoration:none;font-weight:700;">&#8592; DataForge Consulting</a><span style="opacity:.75">Product suite &#183; live preview</span><a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none;">All products &#8594;</a></div>
+<div class="prd-container" id="prdDocument">
+    
+    <div class="prd-header">
+        <h1>📊 OpenGov Pulse (OGP)</h1>
+        <div class="tagline">Governance Transparency & Accountability Platform — Unified, Real‑Time, Citizen‑Facing</div>
+        <div class="version-badge">📌 Product Requirements Document v1.0 · Mandate: All Arms + All Sectors</div>
+    </div>
+    <div class="prd-content">
+        <!-- 1. Executive Summary -->
+        <h2>1. 🧭 Executive Summary</h2>
+        <p><strong>OpenGov Pulse (OGP)</strong> is an independent, open‑data platform designed to bring radical transparency to every arm of government — Executive, Legislative, Judiciary — and across all public sectors (Health, Education, Infrastructure, Defense, etc.). By integrating real‑time spending trackers, legislative vote analytics, judicial case dashboards, and citizen feedback loops, OGP empowers citizens, journalists, and civil society to hold institutions accountable. The tool leverages AI anomaly detection, open APIs, and a secure whistleblower channel to close the trust gap between governments and the governed.</p>
+        
+        <h2>2. 🎯 Vision & Mission</h2>
+        <p><strong>Vision:</strong> A world where every government decision, budget allocation, and public service outcome is verifiable, participatory, and just.</p>
+        <p><strong>Mission:</strong> Provide a single source of truth for governance data, reduce corruption vectors, improve service delivery, and restore citizen confidence through frictionless transparency.</p>
+        
+        <h2>3. 🧩 Core Modules & Features (by Arm & Sector)</h2>
+        <div class="card-grid">
+            <div class="module-card"><strong>🏛️ Executive Arm</strong> • Real‑time budget vs actual spend • Procurement dashboard (tenders, contracts, vendor payments) • AI anomaly detection for irregular spending patterns (above‑market rates, single‑bidder contracts).</div>
+            <div class="module-card"><strong>📜 Legislative Arm</strong> • Bill lifecycle tracker (proposal → amendment → vote) • MP voting records & attendance • Public comment integration on pending bills.</div>
+            <div class="module-card"><strong>⚖️ Judicial Arm</strong> • Pending case aggregation (by court type) • Resolution time trends • Anonymous final rulings with search by topic/judge • Court performance metrics (disposal rate, backlog).</div>
+            <div class="module-card"><strong>🏥 Health Sector</strong> • Drug procurement prices • Hospital utilization & outbreak response times • Staffing transparency.</div>
+            <div class="module-card"><strong>📚 Education Sector</strong> • School funding per student • Teacher attendance (aggregated) • Exam pass rates & learning infrastructure.</div>
+            <div class="module-card"><strong>🛣️ Infrastructure & Defense</strong> • Project timelines, cost overruns • Contractor performance ratings • Non‑classified defense procurement & parliamentary oversight reports.</div>
+        </div>
+
+        <h3>➕ Cross‑cutting Features</h3>
+        <ul>
+            <li><strong>Open Data API:</strong> Raw data for researchers, journalists & civic tech.</li>
+            <li><strong>Public Grievance Tracker:</strong> Complaints logged by agency with resolution status and average fix time.</li>
+            <li><strong>Whistleblower Channel:</strong> Encrypted anonymous reporting with legal protections integration.</li>
+            <li><strong>Citizen Scorecard:</strong> Periodic service delivery surveys, aggregated by region and agency.</li>
+            <li><strong>Anomaly Alerts:</strong> AI flagging unusual tenders, unexplained budget drifts.</li>
+        </ul>
+
+        <h2>4. 🧱 Technology Stack & Architecture</h2>
+        <table>
+            <thead><tr><th>Layer</th><th>Technologies / Approach</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Data Ingestion</td><td>APIs from government ERPs, web scrapers (respecting robots.txt), OCR for scanned docs, RSS & email parsers</td></tr>
+                <tr><td>Storage</td><td>Data lake (AWS S3) + indexed relational DB (PostgreSQL) + graph DB (Neo4j) for entity relationships</td></tr>
+                <tr><td>Processing & AI</td><td>Python (Pandas, Scikit-learn for anomaly detection), Apache Spark for batch, Airflow orchestration</td></tr>
+                <tr><td>Frontend & Visualization</td><td>Next.js + Tailwind CSS + D3.js dynamic charts + Leaflet for geo‑spatial maps</td></tr>
+                <tr><td>Security & Integrity</td><td>Zero‑trust architecture, hash‑linked audit trail (optional blockchain anchoring), AES‑256 encryption for PII</td></tr>
+                <tr><td>Compliance</td><td>GDPR/DPA‑aligned, automated PII redaction, role‑based access + public/non‑public layers</td></tr>
+            </tbody>
+        </table>
+
+        <h2>5. 🗺️ Implementation Roadmap (4 Phases)</h2>
+        <ul>
+            <li><strong>Phase 1 (0–6 months):</strong> Pilot in Education sector + one local government. Deploy budget & procurement module. Establish data sharing MoU.</li>
+            <li><strong>Phase 2 (6–12 months):</strong> Add Legislative & Judicial modules, launch Public Grievance Tracker, basic API.</li>
+            <li><strong>Phase 3 (12–18 months):</strong> Full sector rollout (Health, Infrastructure, Defense non‑classified). AI anomaly alerts live. Whistleblower channel v1.</li>
+            <li><strong>Phase 4 (18–24 months):</strong> National scale, automated citizen scorecard, legislative feedback loop integration, advanced analytics dashboard for CSOs.</li>
+        </ul>
+
+        <h2>6. 🛡️ Governance of the Tool Itself</h2>
+        <p>To preserve independence and trust, OGP is governed by a multi‑stakeholder board:</p>
+        <ul>
+            <li><strong>Members:</strong> Civil Society (2 seats), Media (1), Academia (1), Retired Judge (1), Tech Expert (1), Government Liaison (non‑voting).</li>
+            <li><strong>Funding Model:</strong> Foundation grants, crowdfunding, statutory “Transparency Fund” (0.1% of procurement budget) — no direct executive allocation.</li>
+            <li><strong>Annual Audit:</strong> Independent code audit + financial and data integrity assessment, publicly released.</li>
+        </ul>
+
+        <h2>7. ⚠️ Challenges & Mitigation Strategies</h2>
+        <table>
+            <thead><tr><th>Challenge</th><th>Mitigation</th></tr></thead>
+            <tbody>
+                <tr><td>Data refusal by agencies</td><td>Legal mandate via transparency law + public “missing data” red‑flag dashboard. Civic pressure campaigns.</td></tr>
+                <tr><td>Privacy violations</td><td>Automated PII redaction, differential aggregation, judicial publication delay for sensitive cases.</td></tr>
+                <tr><td>Misinformation from bad data</td><td>Data source labeling (freshness & reliability score), community flagging + reviewer team for contested records.</td></tr>
+                <tr><td>Low adoption among citizens</td><td>SMS/USSD gateway for non‑smartphone users, integration with existing payment & service portals, localized UI.</td></tr>
+            </tbody>
+        </table>
+
+        <h2>8. 📈 Success Metrics (KPIs)</h2>
+        <ul>
+            <li><strong>Data coverage:</strong> ≥500 government datasets published via OGP API.</li>
+            <li><strong>Procurement integrity:</strong> 30% YoY reduction in anomaly signals (above‑market contracts).</li>
+            <li><strong>Judicial efficiency:</strong> Quarterly publication of average case resolution time per court type.</li>
+            <li><strong>Grievance closure rate:</strong> ≥80% complaints resolved within 30 days (tracked publicly).</li>
+            <li><strong>Citizen engagement:</strong> 5% of adult population as monthly active users (web + USSD).</li>
+            <li><strong>Whistleblower usage:</strong> At least 200 actionable reports per year with legal follow‑up.</li>
+        </ul>
+
+        <h2>9. 📜 Legal & Policy Enablers</h2>
+        <p><strong>Recommended framework:</strong> Model Transparency & Open Data Act — mandates all three arms of government to publish structured, machine‑readable data in real time, with severe penalties for non‑compliance. The Act should also guarantee legal protection for whistleblowers and define OGP as the national transparency repository.</p>
+
+        <h2>10. 📦 Next Steps to Make OGP Real</h2>
+        <ol>
+            <li>Draft a model transparency bill & convene legislative champions.</li>
+            <li>Build an MVP for one mid‑sized city with open budget & procurement data.</li>
+            <li>Launch validation campaign with local media, anti‑corruption NGOs.</li>
+            <li>Secure seed funding through international transparency foundations & open‑government partnership.</li>
+            <li>Pilot API & grievance module with citizen feedback groups.</li>
+        </ol>
+
+        <hr />
+        <h3>📎 Appendices (Conceptual)</h3>
+        <p><strong>Appendix A:</strong> Sample API endpoint specification — <code>/v1/executive/spending?department=health&year=2025</code> returns JSON with budget vs actual breakdowns.</p>
+        <p><strong>Appendix B:</strong> User personas — Journalist, Civil servant (data steward), Activist, Concerned citizen, Researcher.</p>
+        <p><strong>Appendix C:</strong> Mock dashboard wireframe description — Top KPIs (spending anomalies, pending bills, case backlog), sector filter, map of flagged contracts.</p>
+        
+        <section style="max-width:1200px;margin:3rem auto 0;padding:0 1.5rem"><h2 style="font-size:1.7rem;font-weight:700;color:#0B2B40;margin-bottom:.4rem">Deployment tiers</h2><p style="color:#4a6f80;font-size:.9rem;margin-bottom:1.4rem">Choose the scope that fits your stage — every tier ships on the same production architecture.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem"><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1a5d8c;font-size:1.05rem">Civic Pilot</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">One sector, one jurisdiction — prove value first.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>One sector module (e.g., education)</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Open budget & procurement tracking</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Data-sharing MoU support</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+Civic+Pilot" style="background:#1a5d8c;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1a5d8c;font-size:1.05rem">National</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">All three arms of government, public API, grievance tracker.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Executive + legislative + judicial modules</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Public grievance tracker & open data API</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>AI anomaly alerts</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+National" style="background:#1a5d8c;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1a5d8c;font-size:1.05rem">Sovereign</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">White-label, multi-country, independently governed.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>White-label deployment, any country</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Multi-stakeholder governance board setup</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Custom integrations & USSD gateway</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+Sovereign" style="background:#1a5d8c;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div></div></section>
+        <footer>
+            <p>OpenGov Pulse — Product Requirements Document v1.0 | Last updated: May 2026 | Maintained under Creative Commons Attribution‑ShareAlike 4.0</p>
+            <p>📍 Built for transparency innovation — all arms, all sectors, zero compromise.</p>
+        </footer>
+    </div>
+</div>
+
+
+<div style="background:#0A2540;color:#94A9C0;padding:26px 20px;text-align:center;font-size:.8rem;margin-top:3rem;font-family:Inter,'Segoe UI',sans-serif;line-height:1.9"><strong style="color:#fff;font-size:.95rem">DataForge Consulting</strong> &#183; Product suite preview<br><a href="mailto:info@dataforgenigeria.com" style="color:#00C48C;text-decoration:none">info@dataforgenigeria.com</a> &#183; <a href="https://dataforgeconsult.github.io/" style="color:#5CA8FF;text-decoration:none">Main website</a> &#183; <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none">All products</a></div>
+</body>
+</html>
