@@ -1,340 +1,337 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OpenGov Pulse (OGP) - Product Requirements Document (PRD)</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-            background-color: #f0f4f8;
-            color: #1a2c3e;
-            line-height: 1.5;
-            padding: 2rem 1rem;
-        }
-
-        /* Document container */
-        .prd-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 28px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            overflow: hidden;
-            transition: all 0.2s;
-        }
-
-        /* Header section */
-        .prd-header {
-            background: linear-gradient(135deg, #0b2b3f 0%, #1b4f6e 100%);
-            color: white;
-            padding: 2.5rem 2.5rem 2rem 2.5rem;
-            border-bottom: 5px solid #3b9eff;
-        }
-
-        .prd-header h1 {
-            font-size: 2.8rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.5rem;
-        }
-
-        .prd-header .tagline {
-            font-size: 1.2rem;
-            opacity: 0.85;
-            margin-top: 0.25rem;
-            font-weight: 400;
-        }
-
-        .version-badge {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(4px);
-            padding: 0.3rem 0.9rem;
-            border-radius: 40px;
-            font-size: 0.85rem;
-            margin-top: 1rem;
-            font-family: monospace;
-        }
-
-        /* Download button */
-        .download-area {
-            text-align: right;
-            padding: 1.5rem 2.5rem 0 2.5rem;
-            background-color: white;
-        }
-
-        .btn-download {
-            background-color: #1a5d8c;
-            border: none;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            padding: 0.7rem 1.8rem;
-            border-radius: 40px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            transition: 0.2s;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-            font-family: inherit;
-        }
-
-        .btn-download:hover {
-            background-color: #0e4162;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
-        }
-
-        /* Content styling */
-        .prd-content {
-            padding: 2rem 2.5rem 3rem 2.5rem;
-        }
-
-        h2 {
-            font-size: 1.8rem;
-            font-weight: 600;
-            margin-top: 2rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 3px solid #dce5ef;
-            color: #0b3b4f;
-        }
-
-        h3 {
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin: 1.5rem 0 0.75rem 0;
-            color: #1f5e7e;
-        }
-
-        h4 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            margin: 1rem 0 0.5rem 0;
-            color: #2c6e4f;
-        }
-
-        p, li {
-            font-size: 1rem;
-            color: #2c3e44;
-            margin-bottom: 0.75rem;
-        }
-
-        ul, ol {
-            margin: 0.5rem 0 1rem 1.8rem;
-        }
-
-        li {
-            margin-bottom: 0.4rem;
-        }
-
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.5rem;
-            margin: 1.8rem 0;
-        }
-
-        .module-card {
-            background: #f9fbfd;
-            border-radius: 20px;
-            padding: 1.3rem;
-            border-left: 5px solid #3b9eff;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            transition: 0.1s;
-        }
-
-        .module-card strong {
-            color: #1a5d8c;
-            font-size: 1.2rem;
-            display: block;
-            margin-bottom: 0.5rem;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1.5rem 0;
-            background: white;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-        }
-
-        th {
-            background-color: #e6f0f7;
-            padding: 12px 16px;
-            text-align: left;
-            font-weight: 600;
-            color: #1a4c6e;
-        }
-
-        td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .badge {
-            background: #eef2ff;
-            color: #1f5e7e;
-            font-size: 0.8rem;
-            border-radius: 30px;
-            padding: 0.2rem 0.7rem;
-            font-weight: 500;
-        }
-
-        hr {
-            margin: 2rem 0;
-            border: none;
-            height: 1px;
-            background: #dce5ef;
-        }
-
-        footer {
-            margin-top: 2rem;
-            text-align: center;
-            font-size: 0.85rem;
-            color: #6c868e;
-            border-top: 1px solid #e0e9f0;
-            padding-top: 2rem;
-        }
-
-        @media (max-width: 680px) {
-            .prd-header h1 {
-                font-size: 2rem;
-            }
-            .prd-content {
-                padding: 1.5rem;
-            }
-            .download-area {
-                padding: 1rem 1.5rem 0 1.5rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenGov Pulse — Live MVP | DataForge</title>
+<meta name="description" content="Interactive MVP of OpenGov Pulse: governance transparency dashboards across executive, legislative and judicial arms, plus a public grievance tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2540;--blue:#007BFF;--emerald:#00C48C;--bg:#071627;--panel:rgba(14,32,52,.66);--border:rgba(148,169,192,.16);--text:#EAF1F8;--muted:#94A9C0;--red:#F43F5E;--amber:#F59E0B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+a{color:#5CA8FF;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.topbar{background:var(--navy);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem}
+.topbar a{color:#fff;font-weight:700}
+.topbar .dim{opacity:.7}
+header.app{padding:34px 0 8px}
+.badge{display:inline-block;background:rgba(0,196,140,.12);color:var(--emerald);border:1px solid rgba(0,196,140,.35);border-radius:30px;padding:4px 14px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:2.1rem;margin:10px 0 6px}
+.sub{color:var(--muted);max-width:680px;font-size:.95rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 22px;border-bottom:1px solid var(--border)}
+.tab{background:none;border:none;color:var(--muted);font:inherit;font-weight:600;font-size:.88rem;padding:11px 16px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tab.active{color:#fff;border-bottom-color:var(--emerald)}
+.panel{display:none;animation:fade .35s}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px}
+.card h3{font-size:.95rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kpi .v{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:700}
+.kpi .l{font-size:.75rem;color:var(--muted);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{text-align:left;padding:9px 10px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+td{padding:9px 10px;border-bottom:1px solid rgba(148,169,192,.08)}
+tr:hover td{background:rgba(0,123,255,.04)}
+tr.sel td{background:rgba(0,123,255,.1)}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.68rem;font-weight:700}
+.c-ok{background:rgba(0,196,140,.14);color:var(--emerald)}
+.c-warn{background:rgba(245,158,11,.14);color:var(--amber)}
+.c-bad{background:rgba(244,63,94,.14);color:var(--red)}
+.c-info{background:rgba(0,123,255,.14);color:#5CA8FF}
+.c-mut{background:rgba(148,169,192,.14);color:var(--muted)}
+label{display:block;font-size:.72rem;color:var(--muted);font-weight:600;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{width:100%;background:rgba(7,22,39,.8);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:.88rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(120deg,var(--blue),#0063D1);color:#fff;border:none;border-radius:12px;padding:11px 20px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.em{background:linear-gradient(120deg,var(--emerald),#00A377)}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:.8rem}
+.bar-row .nm{width:180px;color:var(--muted);flex-shrink:0}
+.bar{height:10px;border-radius:6px;background:rgba(148,169,192,.15);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--emerald))}
+.bar-row .vl{width:90px;text-align:right;font-weight:600}
+.feed{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.feed-item{background:rgba(7,22,39,.6);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:10px;padding:9px 12px;font-size:.8rem;animation:fade .4s}
+.feed-item.bad{border-left-color:var(--red)}
+.mono{font-family:ui-monospace,monospace;font-size:.75rem}
+.section-title{font-size:1.05rem;font-weight:700;margin:26px 0 12px}
+footer.tiers{padding:40px 0 20px}
+footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.tier{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;display:flex;flex-direction:column}
+.tier h4{color:var(--emerald);margin-bottom:6px}
+.tier ul{list-style:none;margin:12px 0 18px;flex:1}
+.tier li{font-size:.82rem;color:var(--muted);margin-bottom:7px;display:flex;gap:8px}
+.tier li::before{content:"✓";color:var(--emerald);font-weight:700}
+.dffooter{background:var(--navy);color:var(--muted);padding:26px 20px;text-align:center;font-size:.8rem;line-height:1.9;margin-top:50px}
+.dffooter strong{color:#fff}.dffooter .em{color:var(--emerald)}
+.spec-link{font-size:.78rem;color:var(--muted)}
+.progress{height:6px;border-radius:4px;background:rgba(148,169,192,.15);overflow:hidden;min-width:80px}
+.progress i{display:block;height:100%;background:var(--blue)}
+.votes{display:flex;height:14px;border-radius:8px;overflow:hidden;margin-top:8px}
+.votes i{display:block;height:100%}
+</style>
 </head>
 <body>
-<div style="background:#0A2540;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:Inter,'Segoe UI',sans-serif;font-size:.85rem;"><a href="https://dataforgeconsult.github.io/" style="color:#fff;text-decoration:none;font-weight:700;">&#8592; DataForge Consulting</a><span style="opacity:.75">Product suite &#183; live preview</span><a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none;">All products &#8594;</a></div>
-<div class="prd-container" id="prdDocument">
-    
-    <div class="prd-header">
-        <h1>📊 OpenGov Pulse (OGP)</h1>
-        <div class="tagline">Governance Transparency & Accountability Platform — Unified, Real‑Time, Citizen‑Facing</div>
-        <div class="version-badge">📌 Product Requirements Document v1.0 · Mandate: All Arms + All Sectors</div>
-    </div>
-    <div class="prd-content">
-        <!-- 1. Executive Summary -->
-        <h2>1. 🧭 Executive Summary</h2>
-        <p><strong>OpenGov Pulse (OGP)</strong> is an independent, open‑data platform designed to bring radical transparency to every arm of government — Executive, Legislative, Judiciary — and across all public sectors (Health, Education, Infrastructure, Defense, etc.). By integrating real‑time spending trackers, legislative vote analytics, judicial case dashboards, and citizen feedback loops, OGP empowers citizens, journalists, and civil society to hold institutions accountable. The tool leverages AI anomaly detection, open APIs, and a secure whistleblower channel to close the trust gap between governments and the governed.</p>
-        
-        <h2>2. 🎯 Vision & Mission</h2>
-        <p><strong>Vision:</strong> A world where every government decision, budget allocation, and public service outcome is verifiable, participatory, and just.</p>
-        <p><strong>Mission:</strong> Provide a single source of truth for governance data, reduce corruption vectors, improve service delivery, and restore citizen confidence through frictionless transparency.</p>
-        
-        <h2>3. 🧩 Core Modules & Features (by Arm & Sector)</h2>
-        <div class="card-grid">
-            <div class="module-card"><strong>🏛️ Executive Arm</strong> • Real‑time budget vs actual spend • Procurement dashboard (tenders, contracts, vendor payments) • AI anomaly detection for irregular spending patterns (above‑market rates, single‑bidder contracts).</div>
-            <div class="module-card"><strong>📜 Legislative Arm</strong> • Bill lifecycle tracker (proposal → amendment → vote) • MP voting records & attendance • Public comment integration on pending bills.</div>
-            <div class="module-card"><strong>⚖️ Judicial Arm</strong> • Pending case aggregation (by court type) • Resolution time trends • Anonymous final rulings with search by topic/judge • Court performance metrics (disposal rate, backlog).</div>
-            <div class="module-card"><strong>🏥 Health Sector</strong> • Drug procurement prices • Hospital utilization & outbreak response times • Staffing transparency.</div>
-            <div class="module-card"><strong>📚 Education Sector</strong> • School funding per student • Teacher attendance (aggregated) • Exam pass rates & learning infrastructure.</div>
-            <div class="module-card"><strong>🛣️ Infrastructure & Defense</strong> • Project timelines, cost overruns • Contractor performance ratings • Non‑classified defense procurement & parliamentary oversight reports.</div>
-        </div>
-
-        <h3>➕ Cross‑cutting Features</h3>
-        <ul>
-            <li><strong>Open Data API:</strong> Raw data for researchers, journalists & civic tech.</li>
-            <li><strong>Public Grievance Tracker:</strong> Complaints logged by agency with resolution status and average fix time.</li>
-            <li><strong>Whistleblower Channel:</strong> Encrypted anonymous reporting with legal protections integration.</li>
-            <li><strong>Citizen Scorecard:</strong> Periodic service delivery surveys, aggregated by region and agency.</li>
-            <li><strong>Anomaly Alerts:</strong> AI flagging unusual tenders, unexplained budget drifts.</li>
-        </ul>
-
-        <h2>4. 🧱 Technology Stack & Architecture</h2>
-        <table>
-            <thead><tr><th>Layer</th><th>Technologies / Approach</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Data Ingestion</td><td>APIs from government ERPs, web scrapers (respecting robots.txt), OCR for scanned docs, RSS & email parsers</td></tr>
-                <tr><td>Storage</td><td>Data lake (AWS S3) + indexed relational DB (PostgreSQL) + graph DB (Neo4j) for entity relationships</td></tr>
-                <tr><td>Processing & AI</td><td>Python (Pandas, Scikit-learn for anomaly detection), Apache Spark for batch, Airflow orchestration</td></tr>
-                <tr><td>Frontend & Visualization</td><td>Next.js + Tailwind CSS + D3.js dynamic charts + Leaflet for geo‑spatial maps</td></tr>
-                <tr><td>Security & Integrity</td><td>Zero‑trust architecture, hash‑linked audit trail (optional blockchain anchoring), AES‑256 encryption for PII</td></tr>
-                <tr><td>Compliance</td><td>GDPR/DPA‑aligned, automated PII redaction, role‑based access + public/non‑public layers</td></tr>
-            </tbody>
-        </table>
-
-        <h2>5. 🗺️ Implementation Roadmap (4 Phases)</h2>
-        <ul>
-            <li><strong>Phase 1 (0–6 months):</strong> Pilot in Education sector + one local government. Deploy budget & procurement module. Establish data sharing MoU.</li>
-            <li><strong>Phase 2 (6–12 months):</strong> Add Legislative & Judicial modules, launch Public Grievance Tracker, basic API.</li>
-            <li><strong>Phase 3 (12–18 months):</strong> Full sector rollout (Health, Infrastructure, Defense non‑classified). AI anomaly alerts live. Whistleblower channel v1.</li>
-            <li><strong>Phase 4 (18–24 months):</strong> National scale, automated citizen scorecard, legislative feedback loop integration, advanced analytics dashboard for CSOs.</li>
-        </ul>
-
-        <h2>6. 🛡️ Governance of the Tool Itself</h2>
-        <p>To preserve independence and trust, OGP is governed by a multi‑stakeholder board:</p>
-        <ul>
-            <li><strong>Members:</strong> Civil Society (2 seats), Media (1), Academia (1), Retired Judge (1), Tech Expert (1), Government Liaison (non‑voting).</li>
-            <li><strong>Funding Model:</strong> Foundation grants, crowdfunding, statutory “Transparency Fund” (0.1% of procurement budget) — no direct executive allocation.</li>
-            <li><strong>Annual Audit:</strong> Independent code audit + financial and data integrity assessment, publicly released.</li>
-        </ul>
-
-        <h2>7. ⚠️ Challenges & Mitigation Strategies</h2>
-        <table>
-            <thead><tr><th>Challenge</th><th>Mitigation</th></tr></thead>
-            <tbody>
-                <tr><td>Data refusal by agencies</td><td>Legal mandate via transparency law + public “missing data” red‑flag dashboard. Civic pressure campaigns.</td></tr>
-                <tr><td>Privacy violations</td><td>Automated PII redaction, differential aggregation, judicial publication delay for sensitive cases.</td></tr>
-                <tr><td>Misinformation from bad data</td><td>Data source labeling (freshness & reliability score), community flagging + reviewer team for contested records.</td></tr>
-                <tr><td>Low adoption among citizens</td><td>SMS/USSD gateway for non‑smartphone users, integration with existing payment & service portals, localized UI.</td></tr>
-            </tbody>
-        </table>
-
-        <h2>8. 📈 Success Metrics (KPIs)</h2>
-        <ul>
-            <li><strong>Data coverage:</strong> ≥500 government datasets published via OGP API.</li>
-            <li><strong>Procurement integrity:</strong> 30% YoY reduction in anomaly signals (above‑market contracts).</li>
-            <li><strong>Judicial efficiency:</strong> Quarterly publication of average case resolution time per court type.</li>
-            <li><strong>Grievance closure rate:</strong> ≥80% complaints resolved within 30 days (tracked publicly).</li>
-            <li><strong>Citizen engagement:</strong> 5% of adult population as monthly active users (web + USSD).</li>
-            <li><strong>Whistleblower usage:</strong> At least 200 actionable reports per year with legal follow‑up.</li>
-        </ul>
-
-        <h2>9. 📜 Legal & Policy Enablers</h2>
-        <p><strong>Recommended framework:</strong> Model Transparency & Open Data Act — mandates all three arms of government to publish structured, machine‑readable data in real time, with severe penalties for non‑compliance. The Act should also guarantee legal protection for whistleblowers and define OGP as the national transparency repository.</p>
-
-        <h2>10. 📦 Next Steps to Make OGP Real</h2>
-        <ol>
-            <li>Draft a model transparency bill & convene legislative champions.</li>
-            <li>Build an MVP for one mid‑sized city with open budget & procurement data.</li>
-            <li>Launch validation campaign with local media, anti‑corruption NGOs.</li>
-            <li>Secure seed funding through international transparency foundations & open‑government partnership.</li>
-            <li>Pilot API & grievance module with citizen feedback groups.</li>
-        </ol>
-
-        <hr />
-        <h3>📎 Appendices (Conceptual)</h3>
-        <p><strong>Appendix A:</strong> Sample API endpoint specification — <code>/v1/executive/spending?department=health&year=2025</code> returns JSON with budget vs actual breakdowns.</p>
-        <p><strong>Appendix B:</strong> User personas — Journalist, Civil servant (data steward), Activist, Concerned citizen, Researcher.</p>
-        <p><strong>Appendix C:</strong> Mock dashboard wireframe description — Top KPIs (spending anomalies, pending bills, case backlog), sector filter, map of flagged contracts.</p>
-        
-        <section style="max-width:1200px;margin:3rem auto 0;padding:0 1.5rem"><h2 style="font-size:1.7rem;font-weight:700;color:#0B2B40;margin-bottom:.4rem">Deployment tiers</h2><p style="color:#4a6f80;font-size:.9rem;margin-bottom:1.4rem">Choose the scope that fits your stage — every tier ships on the same production architecture.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem"><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1a5d8c;font-size:1.05rem">Civic Pilot</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">One sector, one jurisdiction — prove value first.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>One sector module (e.g., education)</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Open budget & procurement tracking</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Data-sharing MoU support</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+Civic+Pilot" style="background:#1a5d8c;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1a5d8c;font-size:1.05rem">National</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">All three arms of government, public API, grievance tracker.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Executive + legislative + judicial modules</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Public grievance tracker & open data API</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>AI anomaly alerts</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+National" style="background:#1a5d8c;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1a5d8c;font-size:1.05rem">Sovereign</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">White-label, multi-country, independently governed.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>White-label deployment, any country</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Multi-stakeholder governance board setup</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1a5d8c;font-weight:700">&#10003;</span><span>Custom integrations & USSD gateway</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+Sovereign" style="background:#1a5d8c;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div></div></section>
-        <footer>
-            <p>OpenGov Pulse — Product Requirements Document v1.0 | Last updated: May 2026 | Maintained under Creative Commons Attribution‑ShareAlike 4.0</p>
-            <p>📍 Built for transparency innovation — all arms, all sectors, zero compromise.</p>
-        </footer>
-    </div>
+<div class="topbar">
+  <a href="https://dataforgeconsult.github.io/">← DataForge Consulting</a>
+  <span class="dim">OpenGov Pulse · interactive MVP</span>
+  <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF">All products →</a>
 </div>
 
+<div class="wrap">
+<header class="app">
+  <span class="badge">Live MVP · Demo environment</span>
+  <h1>OpenGov Pulse</h1>
+  <p class="sub">Radical transparency across every arm of government — explore the executive, legislative and judicial dashboards, then file a test grievance. <a class="spec-link" href="spec.html">Read the full PRD →</a></p>
+</header>
 
-<div style="background:#0A2540;color:#94A9C0;padding:26px 20px;text-align:center;font-size:.8rem;margin-top:3rem;font-family:Inter,'Segoe UI',sans-serif;line-height:1.9"><strong style="color:#fff;font-size:.95rem">DataForge Consulting</strong> &#183; Product suite preview<br><a href="mailto:info@dataforgenigeria.com" style="color:#00C48C;text-decoration:none">info@dataforgenigeria.com</a> &#183; <a href="https://dataforgeconsult.github.io/" style="color:#5CA8FF;text-decoration:none">Main website</a> &#183; <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none">All products</a></div>
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="exec">Executive</button>
+  <button class="tab" data-tab="leg">Legislative</button>
+  <button class="tab" data-tab="jud">Judicial</button>
+  <button class="tab" data-tab="griev">Grievances</button>
+</nav>
+
+<!-- EXECUTIVE -->
+<section class="panel active" id="p-exec">
+  <div class="grid g4">
+    <div class="card kpi"><div class="v">₦84.2B</div><div class="l">Budget released (Q1 sample)</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--amber)">61%</div><div class="l">Utilization YTD</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--red)" id="k-anom">17</div><div class="l">Active anomaly flags</div></div>
+    <div class="card kpi"><div class="v">1,248</div><div class="l">Tenders published</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Budget vs actual by ministry <span class="chip c-info">sample data</span></h3>
+      <div id="ministry-bars"></div>
+    </div>
+    <div class="card">
+      <h3>Anomaly detection feed <span class="chip c-warn">AI</span></h3>
+      <div class="feed" id="anomFeed"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+      <h3 style="margin:0">Procurement watch <span class="chip c-info" id="proc-count"></span></h3>
+      <select id="proc-filter" style="max-width:240px"><option value="">All ministries</option></select>
+    </div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Tender</th><th>Ministry</th><th>Vendor</th><th>Awarded</th><th>Est. value</th><th>Anomaly score</th><th>Flag</th></tr></thead>
+      <tbody id="proc-body"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- LEGISLATIVE -->
+<section class="panel" id="p-leg">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Bill tracker <span class="chip c-info">click a bill for votes</span></h3>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Bill</th><th>Stage</th><th>Progress</th><th>Status</th></tr></thead>
+        <tbody id="bills-body"></tbody>
+      </table></div>
+    </div>
+    <div class="card" id="vote-card">
+      <h3 id="vote-title">Select a bill</h3>
+      <div id="vote-detail" style="font-size:.85rem;color:var(--muted)">Click any row in the tracker to see the vote breakdown and public comment summary.</div>
+    </div>
+  </div>
+</section>
+
+<!-- JUDICIAL -->
+<section class="panel" id="p-jud">
+  <div class="grid g3">
+    <div class="card kpi"><div class="v">38,412</div><div class="l">Cases pending (sample courts)</div></div>
+    <div class="card kpi"><div class="v">2.1 yrs</div><div class="l">Average resolution time</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--emerald)">+14%</div><div class="l">Disposal rate YoY</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Backlog by court type</h3>
+      <div id="court-bars"></div>
+    </div>
+    <div class="card">
+      <h3>Court performance <span class="chip c-info">quarterly</span></h3>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Court</th><th>Disposal rate</th><th>Avg. months</th><th>Trend</th></tr></thead>
+        <tbody>
+          <tr><td>High Court (sample)</td><td>71%</td><td>19</td><td><span class="chip c-ok">improving</span></td></tr>
+          <tr><td>Magistrate Court</td><td>83%</td><td>9</td><td><span class="chip c-ok">improving</span></td></tr>
+          <tr><td>Federal High Court</td><td>64%</td><td>24</td><td><span class="chip c-warn">flat</span></td></tr>
+          <tr><td>Customary Court</td><td>88%</td><td>5</td><td><span class="chip c-ok">improving</span></td></tr>
+          <tr><td>Sharia Court</td><td>81%</td><td>7</td><td><span class="chip c-warn">flat</span></td></tr>
+        </tbody>
+      </table></div>
+      <svg id="resChart" viewBox="0 0 460 140" style="width:100%;margin-top:12px"></svg>
+      <div style="font-size:.72rem;color:var(--muted)">Avg. resolution time by quarter (months)</div>
+    </div>
+  </div>
+</section>
+
+<!-- GRIEVANCES -->
+<section class="panel" id="p-griev">
+  <div class="grid g2">
+    <div class="card">
+      <h3>File a grievance <span class="chip c-info">test — stored locally</span></h3>
+      <label>Agency</label>
+      <select id="g-agency"><option>Ministry of Health</option><option>Ministry of Education</option><option>Local Government</option><option>Roads Agency</option><option>Power Utility</option></select>
+      <label>Category</label>
+      <select id="g-cat"><option>Service delay</option><option>Staff conduct</option><option>Billing / payment</option><option>Infrastructure</option><option>Documentation</option></select>
+      <label>Description</label>
+      <textarea id="g-text" rows="3" placeholder="Describe the issue…"></textarea>
+      <div style="margin-top:14px"><button class="btn" id="g-submit">Submit grievance</button></div>
+      <p id="g-msg" style="font-size:.78rem;color:var(--emerald);margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h3>Public tracker <span class="chip c-ok" id="g-count"></span></h3>
+      <div class="feed" id="g-feed" style="max-height:360px"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="tiers">
+  <h2 class="section-title">Deployment tiers</h2>
+  <div class="tgrid">
+    <div class="tier"><h4>Civic Pilot</h4><p style="font-size:.82rem;color:var(--muted)">One sector, one jurisdiction.</p>
+      <ul><li>One sector module (e.g., education)</li><li>Open budget & procurement tracking</li><li>Data-sharing MoU support</li></ul>
+      <a class="btn" href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+Civic+Pilot">Request quote</a></div>
+    <div class="tier"><h4>National</h4><p style="font-size:.82rem;color:var(--muted)">All three arms, public API.</p>
+      <ul><li>Executive + legislative + judicial modules</li><li>Grievance tracker & open data API</li><li>AI anomaly alerts</li></ul>
+      <a class="btn" href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+National">Request quote</a></div>
+    <div class="tier"><h4>Sovereign</h4><p style="font-size:.82rem;color:var(--muted)">White-label, multi-country.</p>
+      <ul><li>White-label deployment, any country</li><li>Governance board setup</li><li>Custom integrations & USSD gateway</li></ul>
+      <a class="btn em" href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20OpenGov+Pulse+%E2%80%94+Sovereign">Request quote</a></div>
+  </div>
+</footer>
+</div>
+
+<div class="dffooter">
+  <strong>DataForge Consulting</strong> · OpenGov Pulse MVP · <a class="em" href="mailto:info@dataforgenigeria.com">info@dataforgenigeria.com</a><br>
+  <a href="https://dataforgeconsult.github.io/">Main website</a> · <a href="https://dataforgeconsult.github.io/products/">All products</a> · <a href="spec.html">Full PRD</a>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');$('p-'+t.dataset.tab).classList.add('active');
+}));
+
+/* ---- Executive: ministry bars ---- */
+const MIN=[['Health',82,68],['Education',74,61],['Works & Housing',58,31],['Agriculture',40,22],['Interior',66,57],['Power',90,44]];
+$('ministry-bars').innerHTML=MIN.map(m=>{
+  const pct=Math.round(m[2]/m[1]*100);
+  return '<div class="bar-row"><span class="nm">'+m[0]+'</span><div class="bar"><i style="width:'+Math.min(pct,100)+'%;'+(pct>85?'background:linear-gradient(90deg,var(--amber),var(--red))':'')+'"></i></div><span class="vl">'+pct+'%</span></div>';
+}).join('');
+
+/* ---- anomaly feed ---- */
+const ANOM=[
+ ['bad','Single-bidder contract · ₦480M medical supplies · est. 34% above market'],
+ ['warn','Budget drift +18% vs appropriation · Ministry of Works, Q2'],
+ ['bad','Vendor shared across 3 tenders within 60 days · conflict-of-interest flag'],
+ ['warn','Payment before delivery confirmation · ₦92M ICT contract'],
+ ['bad','Round-sum invoicing pattern detected · 6 invoices, identical amounts'],
+ ['warn','Contract split into 4 awards under approval threshold']];
+const af=$('anomFeed');let ai=0;
+function addAnom(){const [c,m]=ANOM[ai++%ANOM.length];
+  const d=document.createElement('div');d.className='feed-item '+c;
+  d.innerHTML='<span style="opacity:.5">'+new Date().toLocaleTimeString()+'</span> · '+m;
+  af.prepend(d);while(af.children.length>7)af.lastChild.remove();
+  $('k-anom').textContent=14+ (ai%5);}
+addAnom();addAnom();addAnom();setInterval(addAnom,5000);
+
+/* ---- procurement table ---- */
+const PROC=[
+ ['OGP/2026/011','Health','MedSupply Ltd','2026-02-11','₦480M',91,'bad','Investigating'],
+ ['OGP/2026/014','Education','EduBuild Co.','2026-02-28','₦1.2B',22,'ok','Clear'],
+ ['OGP/2026/019','Works & Housing','ConStruct NG','2026-03-04','₦2.8B',64,'warn','Monitoring'],
+ ['OGP/2026/023','Health','PharmaCorp','2026-03-15','₦310M',18,'ok','Clear'],
+ ['OGP/2026/027','Power','GridWorks','2026-03-22','₦940M',77,'bad','Investigating'],
+ ['OGP/2026/031','Interior','SecureFac','2026-04-02','₦150M',12,'ok','Clear'],
+ ['OGP/2026/034','Education','TextBook Africa','2026-04-09','₦260M',45,'warn','Monitoring']];
+const ministries=[...new Set(PROC.map(p=>p[1]))];
+ministries.forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=m;$('proc-filter').appendChild(o);});
+function renderProc(){
+  const f=$('proc-filter').value;
+  const rows=PROC.filter(p=>!f||p[1]===f);
+  $('proc-body').innerHTML=rows.map(p=>'<tr><td class="mono">'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td><td>'+p[4]+'</td>'
+    +'<td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1;min-width:60px"><i style="width:'+p[5]+'%;background:'+(p[5]>70?'var(--red)':p[5]>40?'var(--amber)':'var(--emerald)')+'"></i></div><span>'+p[5]+'</span></div></td>'
+    +'<td><span class="chip c-'+p[6]+'">'+p[7]+'</span></td></tr>').join('');
+  $('proc-count').textContent=rows.length+' tenders';
+}
+$('proc-filter').addEventListener('change',renderProc);renderProc();
+
+/* ---- Legislative ---- */
+const BILLS=[
+ ['Public Procurement Reform Bill','Third reading',78,'passed'],['Data Protection (Amendment) Bill','Committee',45,'in review'],
+ ['Health Insurance Expansion Bill','Second reading',60,'in review'],['Electoral Offences Bill','Concurrence',90,'passed'],
+ ['Mining Sector Transparency Bill','First reading',20,'introduced'],[' judiciary Automation Bill','Committee',52,'in review'],
+ ['Fiscal Responsibility (Amendment) Bill','Third reading',85,'passed'],['Small Business Credit Bill','First reading',15,'introduced']];
+function stageChip(s){return s==='passed'?['c-ok','Passed']:s==='in review'?['c-info','In review']:['c-mut','Introduced'];}
+$('bills-body').innerHTML=BILLS.map((b,i)=>{const c=stageChip(b[3]);
+  return '<tr data-i="'+i+'" style="cursor:pointer"><td>'+b[0]+'</td><td>'+b[1]+'</td><td><div class="progress"><i style="width:'+b[2]+'%"></i></div></td><td><span class="chip '+c[0]+'">'+c[1]+'</span></td></tr>';}).join('');
+document.querySelectorAll('#bills-body tr').forEach(tr=>tr.addEventListener('click',()=>{
+  document.querySelectorAll('#bills-body tr').forEach(x=>x.classList.remove('sel'));
+  tr.classList.add('sel');
+  const b=BILLS[+tr.dataset.i];
+  const for_=40+Math.round(b[2]*.45),against=Math.round((100-for_)*.62),abs=100-for_-against;
+  $('vote-title').textContent=b[0];
+  $('vote-detail').innerHTML=
+    '<div style="margin-bottom:10px"><span class="chip c-info">'+b[1]+'</span> <span class="chip '+stageChip(b[3])[0]+'">'+stageChip(b[3])[1]+'</span></div>'
+    +'<div class="votes"><i style="width:'+for_+'%;background:var(--emerald)"></i><i style="width:'+against+'%;background:var(--red)"></i><i style="width:'+abs+'%;background:rgba(148,169,192,.4)"></i></div>'
+    +'<div style="display:flex;gap:16px;font-size:.75rem;margin-top:6px"><span style="color:var(--emerald)">For '+for_+'%</span><span style="color:var(--red)">Against '+against+'%</span><span style="color:var(--muted)">Abstain '+abs+'%</span></div>'
+    +'<p style="margin-top:14px;font-size:.8rem">Public comment summary (sample): <strong>'+(1200+b[2]*17).toLocaleString()+'</strong> submissions — dominant themes: implementation timeline, oversight provisions, fiscal impact.</p>'
+    +'<p style="margin-top:8px;font-size:.8rem">Attendance at last session: <strong>'+(72+Math.round(b[2]/10))+'%</strong> of members.</p>';
+}));
+
+/* ---- Judicial ---- */
+const COURTS=[['High Court',15420],['Magistrate',8210],['Federal High',6840],['Customary',5120],['Sharia',2822]];
+const mx=Math.max(...COURTS.map(c=>c[1]));
+$('court-bars').innerHTML=COURTS.map(c=>'<div class="bar-row"><span class="nm">'+c[0]+'</span><div class="bar"><i style="width:'+Math.round(c[1]/mx*100)+'%"></i></div><span class="vl">'+c[1].toLocaleString()+'</span></div>').join('');
+(function(){
+  const v=[26,25,24.2,23,22.4,21.8,21,20.4,19.6,19,18.4,17.8],pts=v.map((x,i)=>[30+i*(400/11),125-((x-15)/12)*100]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');
+  $('resChart').innerHTML='<path d="'+d+' L430,130 L30,130 Z" fill="rgba(0,196,140,.12)"/><path d="'+d+'" fill="none" stroke="#00C48C" stroke-width="2.4"/>'
+    +pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.4" fill="#00C48C"/>').join('')
+    +'<text x="30" y="14" font-size="9" fill="#94A9C0">26 mo</text><text x="390" y="120" font-size="9" fill="#94A9C0">17.8 mo</text>';
+})();
+
+/* ---- Grievances ---- */
+const seed=[
+ ['Ministry of Health','Service delay','Referral letter processing has taken 6 weeks at the general hospital.','Open',9],
+ ['Roads Agency','Infrastructure','Streetlights on Airport Road out for 3 months.','In progress',14],
+ ['Power Utility','Billing / payment','Estimated billing 3× my meter reading for two cycles.','Resolved',31],
+ ['Ministry of Education','Documentation','Primary school certificates delayed for a full term.','Open',5]];
+function loadG(){try{return JSON.parse(localStorage.getItem('ogp-griev')||'null')||seed;}catch(e){return seed;}}
+function saveG(g){try{localStorage.setItem('ogp-griev',JSON.stringify(g));}catch(e){}}
+function renderG(){
+  const g=loadG();
+  $('g-feed').innerHTML=g.map(x=>{
+    const cc=x[3]==='Resolved'?'c-ok':x[3]==='In progress'?'c-info':'c-warn';
+    return '<div class="feed-item" style="border-left-color:'+(x[3]==='Resolved'?'var(--emerald)':x[3]==='In progress'?'var(--blue)':'var(--amber)')+'">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+x[0]+'</strong><span class="chip '+cc+'">'+x[3]+'</span></div>'
+      +'<div style="opacity:.6;font-size:.72rem;margin:3px 0">'+x[1]+' · day '+x[4]+'</div>'
+      +'<div>'+x[2]+'</div></div>';}).join('');
+  $('g-count').textContent=g.length+' logged';
+}
+$('g-submit').addEventListener('click',()=>{
+  const t=$('g-text').value.trim();
+  if(!t){$('g-msg').textContent='Please describe the issue first.';return;}
+  const g=loadG();g.unshift([$('g-agency').value,$('g-cat').value,t,'Open',0]);saveG(g);
+  $('g-text').value='';$('g-msg').textContent='Grievance logged — tracking ID OGP-'+(1000+g.length)+'.';
+  renderG();
+});
+renderG();
+})();
+</script>
 </body>
 </html>

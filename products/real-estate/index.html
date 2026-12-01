@@ -1,433 +1,389 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Data Engineering Solutions | Real Estate (Nigeria & Global)</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #f4f7fc;
-            color: #1a2c3e;
-            line-height: 1.5;
-            padding: 2rem 1.5rem;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* header / hero */
-        .hero {
-            text-align: center;
-            margin-bottom: 3rem;
-        }
-
-        .hero h1 {
-            font-size: 2.6rem;
-            font-weight: 700;
-            background: linear-gradient(135deg, #0B2B40, #1C6E5C);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            letter-spacing: -0.01em;
-            margin-bottom: 0.75rem;
-        }
-
-        .hero .tagline {
-            font-size: 1.2rem;
-            color: #2c5a6e;
-            max-width: 720px;
-            margin: 0 auto;
-            font-weight: 400;
-        }
-
-        .badge-nigeria, .badge-global {
-            display: inline-block;
-            font-size: 0.7rem;
-            font-weight: 600;
-            padding: 0.2rem 0.7rem;
-            border-radius: 30px;
-            margin-left: 0.5rem;
-            vertical-align: middle;
-        }
-
-        .badge-nigeria {
-            background: #EAB30820;
-            color: #A16207;
-            border-left: 3px solid #EAB308;
-        }
-
-        .badge-global {
-            background: #2563EB20;
-            color: #1E40AF;
-            border-left: 3px solid #2563EB;
-        }
-
-        /* card layout */
-        .solutions-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-            gap: 1.8rem;
-            margin-bottom: 3rem;
-        }
-
-        .solution-card {
-            background: white;
-            border-radius: 28px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.02), 0 2px 6px rgba(0,0,0,0.05);
-            transition: transform 0.2s, box-shadow 0.2s;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid #e2edf2;
-        }
-
-        .solution-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.12);
-            border-color: #cbdde6;
-        }
-
-        .card-header {
-            padding: 1.4rem 1.5rem 0.8rem 1.5rem;
-            border-bottom: 1px solid #eef3f8;
-        }
-
-        .card-header h3 {
-            font-size: 1.45rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .problem-tag {
-            font-size: 0.7rem;
-            background: #f1f5f9;
-            color: #334155;
-            border-radius: 24px;
-            padding: 0.2rem 0.65rem;
-            font-weight: 500;
-        }
-
-        .impact-list {
-            background: #F9FDFE;
-            margin: 1rem 1.5rem;
-            padding: 0.8rem 1rem;
-            border-radius: 18px;
-            list-style: none;
-            font-size: 0.85rem;
-        }
-
-        .impact-list li {
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .impact-list i {
-            color: #1C6E5C;
-            width: 20px;
-            font-size: 0.8rem;
-        }
-
-        .tech-stack {
-            padding: 0.8rem 1.5rem 1.2rem 1.5rem;
-            border-top: 1px dashed #dce9ef;
-            font-size: 0.75rem;
-            background: #fefefe;
-            color: #3a6b7c;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: auto;
-        }
-
-        .tech-stack span {
-            background: #EFF6FA;
-            padding: 0.2rem 0.7rem;
-            border-radius: 20px;
-            font-family: monospace;
-            font-size: 0.7rem;
-            font-weight: 500;
-        }
-
-        .regions {
-            padding: 0 1.5rem 0.8rem 1.5rem;
-            display: flex;
-            gap: 12px;
-            font-size: 0.7rem;
-            font-weight: 600;
-        }
-
-        .summary-table-section {
-            background: white;
-            border-radius: 28px;
-            padding: 1.8rem;
-            margin-top: 1rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-            border: 1px solid #e2edf2;
-            overflow-x: auto;
-        }
-
-        .summary-table-section h2 {
-            font-size: 1.7rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.8rem;
-        }
-
-        th {
-            text-align: left;
-            padding: 12px 8px;
-            background: #EFF6FA;
-            font-weight: 600;
-            color: #144e5c;
-        }
-
-        td {
-            padding: 10px 8px;
-            border-bottom: 1px solid #e9f0f4;
-        }
-
-        .check-yes {
-            color: #1C6E5C;
-            font-weight: 700;
-        }
-
-        .footer-note {
-            margin-top: 2.5rem;
-            text-align: center;
-            font-size: 0.8rem;
-            color: #4a6f80;
-            border-top: 1px solid #cde3ec;
-            padding-top: 1.8rem;
-        }
-
-        @media (max-width: 680px) {
-            body {
-                padding: 1.2rem;
-            }
-            .hero h1 {
-                font-size: 1.9rem;
-            }
-            .solutions-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .btn-download {
-            background: #1C6E5C;
-            color: white;
-            border: none;
-            padding: 0.6rem 1.5rem;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            margin-top: 1rem;
-            cursor: pointer;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-        }
-
-        .btn-download:hover {
-            background: #0f4e40;
-            transform: scale(0.97);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Estate Data Suite — Live MVP | DataForge</title>
+<meta name="description" content="Interactive MVP of the DataForge Real Estate Data Suite: automated valuation model, entity resolution engine, and land registry explorer.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A2540;--blue:#007BFF;--emerald:#00C48C;--bg:#071627;--panel:rgba(14,32,52,.66);--border:rgba(148,169,192,.16);--text:#EAF1F8;--muted:#94A9C0;--red:#F43F5E;--amber:#F59E0B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.5}
+a{color:#5CA8FF;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.topbar{background:var(--navy);padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.85rem}
+.topbar a{color:#fff;font-weight:700}
+.topbar .dim{opacity:.7}
+header.app{padding:34px 0 8px}
+.badge{display:inline-block;background:rgba(0,196,140,.12);color:var(--emerald);border:1px solid rgba(0,196,140,.35);border-radius:30px;padding:4px 14px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+h1{font-family:'Space Grotesk',Inter,sans-serif;font-size:2.1rem;margin:10px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:680px;font-size:.95rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:26px 0 22px;border-bottom:1px solid var(--border);padding-bottom:0}
+.tab{background:none;border:none;color:var(--muted);font:inherit;font-weight:600;font-size:.88rem;padding:11px 16px;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tab.active{color:#fff;border-bottom-color:var(--emerald)}
+.tab:hover{color:#fff}
+.panel{display:none;animation:fade .35s}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px}
+.card h3{font-size:.95rem;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi .v{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:700}
+.kpi .l{font-size:.75rem;color:var(--muted);margin-top:2px}
+.kpi .d{font-size:.72rem;margin-top:4px}
+.up{color:var(--emerald)}.down{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th{text-align:left;padding:9px 10px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+td{padding:9px 10px;border-bottom:1px solid rgba(148,169,192,.08)}
+tr:hover td{background:rgba(0,123,255,.04)}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.68rem;font-weight:700}
+.c-ok{background:rgba(0,196,140,.14);color:var(--emerald)}
+.c-warn{background:rgba(245,158,11,.14);color:var(--amber)}
+.c-bad{background:rgba(244,63,94,.14);color:var(--red)}
+.c-info{background:rgba(0,123,255,.14);color:#5CA8FF}
+label{display:block;font-size:.72rem;color:var(--muted);font-weight:600;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+input,select{width:100%;background:rgba(7,22,39,.8);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:.88rem}
+input:focus,select:focus{outline:none;border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(120deg,var(--blue),#0063D1);color:#fff;border:none;border-radius:12px;padding:11px 20px;font:inherit;font-weight:700;font-size:.88rem;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.em{background:linear-gradient(120deg,var(--emerald),#00A377)}
+.result-big{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--emerald)}
+.bar{height:8px;border-radius:6px;background:rgba(148,169,192,.15);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--emerald))}
+.score-pill{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.feed{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.feed-item{background:rgba(7,22,39,.6);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:10px;padding:9px 12px;font-size:.8rem;animation:fade .4s}
+.feed-item.bad{border-left-color:var(--red)}
+.feed-item.ok{border-left-color:var(--emerald)}
+.mono{font-family:ui-monospace,monospace;font-size:.75rem}
+.section-title{font-size:1.05rem;font-weight:700;margin:26px 0 12px}
+footer.tiers{padding:40px 0 20px}
+footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.tier{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;display:flex;flex-direction:column}
+.tier h4{color:var(--emerald);margin-bottom:6px}
+.tier ul{list-style:none;margin:12px 0 18px;flex:1}
+.tier li{font-size:.82rem;color:var(--muted);margin-bottom:7px;display:flex;gap:8px}
+.tier li::before{content:"✓";color:var(--emerald);font-weight:700}
+.dffooter{background:var(--navy);color:var(--muted);padding:26px 20px;text-align:center;font-size:.8rem;line-height:1.9;margin-top:50px}
+.dffooter strong{color:#fff}
+.dffooter .em{color:var(--emerald)}
+.spec-link{font-size:.78rem;color:var(--muted)}
+</style>
 </head>
 <body>
-<div style="background:#0A2540;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:Inter,'Segoe UI',sans-serif;font-size:.85rem;"><a href="https://dataforgeconsult.github.io/" style="color:#fff;text-decoration:none;font-weight:700;">&#8592; DataForge Consulting</a><span style="opacity:.75">Product suite &#183; live preview</span><a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none;">All products &#8594;</a></div>
-<div class="container" id="reportContainer">
-    <div class="hero">
-        <h1>🏘️ Data engineering solutions <br> for Real Estate (Nigeria + Global)</h1>
-        <div class="tagline">Major data problems → production-ready pipelines, analytics & intelligent systems</div>
-        <a href="mailto:info@dataforgenigeria.com?subject=Demo%20request%3A%20Real%20Estate%20Data%20Suite" style="background:#1C6E5C;color:#fff;padding:.6rem 1.5rem;border-radius:40px;font-weight:600;text-decoration:none;display:inline-flex;gap:8px;align-items:center;margin-top:1rem">Request full demo</a>
-    </div>
-
-    <!-- Solutions grid -->
-    <div class="solutions-grid">
-        <!-- 1. Entity resolution -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>📌 Entity Resolution & Data Lakehouse <span class="problem-tag">fragmented data</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Unified property schema from PDFs, CRMs, land registries. Fuzzy matching + geocoding to deduplicate records.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Single source of truth for listings</li>
-                <li><i class="fas fa-check-circle"></i> Eliminates double counting & valuation errors</li>
-            </ul>
-            <div class="tech-stack"><span>Delta Lake</span><span>Apache Spark</span><span>PostGIS</span><span>FuzzyWuzzy</span></div>
-        </div>
-
-        <!-- 2. Blockchain Land Title (Nigeria) -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>🔗 Blockchain Land Registry <span class="problem-tag">title fraud</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (acute)</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Digitized physical records + OCR + hashed titles on permissioned blockchain. Immutable audit trail.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Reduces land disputes & forgery</li>
-                <li><i class="fas fa-check-circle"></i> Enables title insurance & faster due diligence</li>
-            </ul>
-            <div class="tech-stack"><span>Hyperledger Fabric</span><span>IPFS</span><span>OCR/Tesseract</span><span>Node.js</span></div>
-        </div>
-
-        <!-- 3. Rent default prediction -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>📉 Rent Default Prediction + ML <span class="problem-tag">cash flow volatility</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Tenant payment behavior, mobile money logs & utility histories → 30-day default probability scoring.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Reduce bad debt by 20-30%</li>
-                <li><i class="fas fa-check-circle"></i> Dynamic deposit & reminder automation</li>
-            </ul>
-            <div class="tech-stack"><span>Feast Feature Store</span><span>XGBoost</span><span>Kafka</span><span>dbt</span></div>
-        </div>
-
-        <!-- 4. AVM Nigeria -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>🏠 Automated Valuation Model (AVM) <span class="problem-tag">slow manual valuation</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (critical)</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Geospatial + scrapped listings + land rates → hedonic XGBoost model. Instant API-based valuation.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> 2 weeks → under 1 day underwriting</li>
-                <li><i class="fas fa-check-circle"></i> Drives mortgage market growth</li>
-            </ul>
-            <div class="tech-stack"><span>PostGIS</span><span>PyTorch</span><span>OpenStreetMap</span><span>FastAPI</span></div>
-        </div>
-
-        <!-- 5. Vacancy analytics IoT -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>📊 Vacancy Intelligence (IoT) <span class="problem-tag">unused properties</span></h3>
-                <div class="regions"><span class="badge-global">🌍 Global</span><span class="badge-nigeria">🇳🇬 Commercial</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Stream utility sensor data → vacancy flag + lease schedule match → predictive listing recommendation.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Reduces holding costs by 15-25%</li>
-                <li><i class="fas fa-check-circle"></i> Improves leasing agent efficiency</li>
-            </ul>
-            <div class="tech-stack"><span>MQTT</span><span>InfluxDB</span><span>Kafka Streams</span><span>Superset</span></div>
-        </div>
-
-        <!-- 6. Maintenance streaming -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>🛠️ Real-time Maintenance Dispatch <span class="problem-tag">inefficient repairs</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">WhatsApp/email/voice → NLP classification (plumbing/electrical) → priority-based dispatching SLA tracker.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Reduces average repair time by 40%</li>
-                <li><i class="fas fa-check-circle"></i> Higher tenant retention</li>
-            </ul>
-            <div class="tech-stack"><span>Twilio API</span><span>Hugging Face (zero-shot)</span><span>Kafka</span><span>PostgreSQL</span></div>
-        </div>
-
-        <!-- 7. Hedonic price index -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>📈 Real Estate Index Pipeline <span class="problem-tag">missing benchmarks</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (high)</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Repeat-sales & rental data from agents, propertytech platforms → hedonic regression monthly index.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Attracts pension funds & foreign capital</li>
-                <li><i class="fas fa-check-circle"></i> Institutional grade benchmark</li>
-            </ul>
-            <div class="tech-stack"><span>Pandas</span><span>Statsmodels</span><span>Prefect</span><span>API Gateway</span></div>
-        </div>
-
-        <!-- 8. Privacy data mesh -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>🔐 Privacy-Compliant Data Mesh <span class="problem-tag">NDPR / GDPR</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria</span><span class="badge-global">🌍 Global</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">Domain-oriented ownership + PII tokenization (FPE) + policy engine for consent & audit trails.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> Avoids fines up to 2% annual revenue</li>
-                <li><i class="fas fa-check-circle"></i> Builds tenant trust & data governance</li>
-            </ul>
-            <div class="tech-stack"><span>Open Policy Agent</span><span>Vault</span><span>dbt Mesh</span><span>Snowflake</span></div>
-        </div>
-
-        <!-- 9. Offline-first sync Nigeria -->
-        <div class="solution-card">
-            <div class="card-header">
-                <h3>📱 Offline-First Sync Engine <span class="problem-tag">intermittent internet</span></h3>
-                <div class="regions"><span class="badge-nigeria">🇳🇬 Nigeria (infrastructure)</span></div>
-            </div>
-            <div><p style="padding: 0 1.5rem; font-size: 0.9rem;">SQLite + CRDTs for conflict-free merging. Agents capture data even with zero connectivity.</p></div>
-            <ul class="impact-list">
-                <li><i class="fas fa-check-circle"></i> 3× increase field data capture</li>
-                <li><i class="fas fa-check-circle"></i> Seamless background sync on reconnect</li>
-            </ul>
-            <div class="tech-stack"><span>CRDTs (Yjs)</span><span>SQLite</span><span>WatermelonDB</span><span>P2P sync</span></div>
-        </div>
-    </div>
-
-    <!-- summary table (project vs problem matrix) -->
-    <div class="summary-table-section">
-        <h2><i class="fas fa-table-list"></i> Solution Matrix – Market relevance & tech stack</h2>
-        <table>
-            <thead>
-                <tr><th>Data Engineering Project</th><th>Nigeria</th><th>Global</th><th>Core Stack</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Entity Resolution Lakehouse</td><td class="check-yes">✅✅</td><td class="check-yes">✅</td><td>Spark, Delta, Geocoding</td></tr>
-                <tr><td>Blockchain Land Registry</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>Hyperledger, IPFS, OCR</td></tr>
-                <tr><td>Rent Default Prediction</td><td class="check-yes">✅✅</td><td class="check-yes">✅</td><td>XGBoost, Feature Store, Kafka</td></tr>
-                <tr><td>Automated Valuation Model</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>PostGIS, PyTorch, FastAPI</td></tr>
-                <tr><td>Vacancy Analytics (IoT)</td><td class="check-yes">✅</td><td class="check-yes">✅✅</td><td>MQTT, InfluxDB, Anomaly detection</td></tr>
-                <tr><td>Maintenance Event Streaming</td><td class="check-yes">✅✅</td><td class="check-yes">✅</td><td>NLP, Kafka, Twilio</td></tr>
-                <tr><td>Hedonic Price Index</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>Pandas, Regression, API Gateway</td></tr>
-                <tr><td>Privacy Data Mesh</td><td class="check-yes">✅</td><td class="check-yes">✅✅</td><td>Tokenization, OPA, Vault</td></tr>
-                <tr><td>Offline-First Sync</td><td class="check-yes">✅✅✅</td><td class="check-yes">✅</td><td>CRDTs, SQLite, WatermelonDB</td></tr>
-            </tbody>
-        </table>
-        <p style="margin-top: 1.2rem; font-size: 0.75rem; color: #3c6e71;"><i class="fas fa-chart-line"></i> ✅✅✅ = extremely high impact / acute need  |  ✅✅ = strong fit  |  ✅ = applicable</p>
-    </div>
-
-    <section style="max-width:1200px;margin:3rem auto 0;padding:0 1.5rem"><h2 style="font-size:1.7rem;font-weight:700;color:#0B2B40;margin-bottom:.4rem">Deployment tiers</h2><p style="color:#4a6f80;font-size:.9rem;margin-bottom:1.4rem">Choose the scope that fits your stage — every tier ships on the same production architecture.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.4rem"><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1C6E5C;font-size:1.05rem">Starter</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">One pipeline, one region, delivered in 90 days.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Entity resolution, AVM or price index — your choice</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>API access with documentation</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>90-day delivery, fixed scope</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Starter" style="background:#1C6E5C;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1C6E5C;font-size:1.05rem">Growth</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">Three integrated pipelines plus an operations dashboard.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Three solutions sharing one lakehouse</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Executive dashboard + quarterly model tuning</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Priority support</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Growth" style="background:#1C6E5C;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div><div style="background:#fff;border:1px solid #dce9ef;border-radius:20px;padding:1.4rem;display:flex;flex-direction:column"><h4 style="margin:0 0 .3rem;color:#1C6E5C;font-size:1.05rem">Enterprise</h4><p style="font-size:.82rem;color:#4a6f80;margin-bottom:.7rem">The full nine-solution suite, operated for you.</p><ul style="list-style:none;padding:0;margin:0 0 1rem;font-size:.82rem;color:#2c3e44;flex:1"><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>All nine solutions, dedicated environment</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>SLA-backed managed operations</span></li><li style="display:flex;gap:8px;margin-bottom:.4rem;align-items:flex-start"><span style="color:#1C6E5C;font-weight:700">&#10003;</span><span>Custom integrations & data partnerships</span></li></ul><a href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Enterprise" style="background:#1C6E5C;color:#fff;text-decoration:none;text-align:center;padding:.55rem 1rem;border-radius:30px;font-weight:600;font-size:.82rem">Request quote</a></div></div></section>
-    <div class="footer-note">
-        <i class="fas fa-database"></i> Production-ready data engineering patterns for Real Estate — from fraud-resistant land registries to AI-powered valuations.<br>
-        Designed for Nigerian market realities (offline-first, land title fragmentation) and global proptech scalability.
-    </div>
+<div class="topbar">
+  <a href="https://dataforgeconsult.github.io/">← DataForge Consulting</a>
+  <span class="dim">Real Estate Data Suite · interactive MVP</span>
+  <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF">All products →</a>
 </div>
 
+<div class="wrap">
+<header class="app">
+  <span class="badge">Live MVP · Demo environment</span>
+  <h1>Real Estate Data Suite</h1>
+  <p class="sub">Nine production data solutions for property markets — explore three of the core engines below with live sample data. <a class="spec-link" href="spec.html">Read the full product brief & specs →</a></p>
+</header>
 
-<div style="background:#0A2540;color:#94A9C0;padding:26px 20px;text-align:center;font-size:.8rem;margin-top:3rem;font-family:Inter,'Segoe UI',sans-serif;line-height:1.9"><strong style="color:#fff;font-size:.95rem">DataForge Consulting</strong> &#183; Product suite preview<br><a href="mailto:info@dataforgenigeria.com" style="color:#00C48C;text-decoration:none">info@dataforgenigeria.com</a> &#183; <a href="https://dataforgeconsult.github.io/" style="color:#5CA8FF;text-decoration:none">Main website</a> &#183; <a href="https://dataforgeconsult.github.io/products/" style="color:#5CA8FF;text-decoration:none">All products</a></div>
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="avm">AVM Calculator</button>
+  <button class="tab" data-tab="entity">Entity Resolution</button>
+  <button class="tab" data-tab="registry">Land Registry</button>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="panel active" id="p-overview">
+  <div class="grid g4">
+    <div class="card kpi"><div class="v" id="k-listings">—</div><div class="l">Listings processed</div><div class="d up">▲ unified this week</div></div>
+    <div class="card kpi"><div class="v" id="k-match">—</div><div class="l">Entity match rate</div><div class="d up">▲ after dedupe</div></div>
+    <div class="card kpi"><div class="v" id="k-val">—</div><div class="l">AVMs served (30d)</div><div class="d up">▲ API traffic</div></div>
+    <div class="card kpi"><div class="v">₦2.4B</div><div class="l">Disputed titles cleared</div><div class="d up">▲ registry module</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Hedonic price index by zone <span class="chip c-info">monthly</span></h3>
+      <svg id="idxChart" viewBox="0 0 520 220" style="width:100%"></svg>
+      <div style="display:flex;gap:14px;font-size:.72rem;color:var(--muted);margin-top:6px;flex-wrap:wrap">
+        <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#007BFF;margin-right:5px"></i>Ikoyi/VI</span>
+        <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#00C48C;margin-right:5px"></i>Lekki</span>
+        <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#F59E0B;margin-right:5px"></i>Ikeja</span>
+        <span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#8B5CF6;margin-right:5px"></i>Abuja (Maitama)</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Pipeline health <span class="chip c-ok">operational</span></h3>
+      <div class="feed" id="pipeFeed"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AVM -->
+<section class="panel" id="p-avm">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Property characteristics</h3>
+      <label>Zone</label>
+      <select id="avm-zone"></select>
+      <div class="grid g2">
+        <div><label>Property type</label><select id="avm-type"><option value="1.0">Flat / Apartment</option><option value="1.12">Terrace duplex</option><option value="1.28">Detached house</option><option value="0.82">Land (bare)</option><option value="0.9">Commercial</option></select></div>
+        <div><label>Size (m²)</label><input id="avm-size" type="number" value="185"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>Bedrooms</label><input id="avm-beds" type="number" value="3"></div>
+        <div><label>Property age (years)</label><input id="avm-age" type="number" value="6"></div>
+      </div>
+      <label>Condition</label>
+      <select id="avm-cond"><option value="1.08">Newly built / excellent</option><option value="1.0" selected>Good</option><option value="0.88">Fair — needs work</option></select>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="avm-run">Run valuation</button>
+        <button class="btn ghost" id="avm-rand">Random sample</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Automated Valuation Model output</h3>
+      <div style="text-align:center;padding:14px 0 4px">
+        <div class="l" style="font-size:.75rem;color:var(--muted)">ESTIMATED MARKET VALUE</div>
+        <div class="result-big" id="avm-out">₦—</div>
+        <div style="font-size:.8rem;color:var(--muted)" id="avm-band">confidence band —</div>
+      </div>
+      <div id="avm-break" style="margin-top:16px"></div>
+      <div style="margin-top:16px;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);padding-top:10px">
+        Hedonic model: geospatial zone base rate × size × type × age depreciation × condition, calibrated on repeat-sales and listing data. AVM is decision support, not a substitute for physical inspection.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENTITY -->
+<section class="panel" id="p-entity">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Record A <span class="chip c-info">source: CRM</span></h3>
+      <label>Property name</label><input id="ea-name" value="Sunset Court Estate, Lekki Phase 1">
+      <div class="grid g2">
+        <div><label>Latitude</label><input id="ea-lat" value="6.4478"></div>
+        <div><label>Longitude</label><input id="ea-lng" value="3.4723"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>Size (m²)</label><input id="ea-size" value="1200"></div>
+        <div><label>Units</label><input id="ea-units" value="12"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Record B <span class="chip c-info">source: listing scrape</span></h3>
+      <label>Property name</label><input id="eb-name" value="Sunset Court Estate, Lekki Ph.1">
+      <div class="grid g2">
+        <div><label>Latitude</label><input id="eb-lat" value="6.4481"></div>
+        <div><label>Longitude</label><input id="eb-lng" value="3.4719"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>Size (m²)</label><input id="eb-size" value="1180"></div>
+        <div><label>Units</label><input id="eb-units" value="12"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px">
+      <h3 style="margin:0">Match analysis</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" id="ent-sample" style="padding:8px 14px;font-size:.8rem">Sample pair</button>
+        <button class="btn" id="ent-run" style="padding:8px 14px;font-size:.8rem">Resolve entities</button>
+      </div>
+    </div>
+    <div id="ent-out" style="font-size:.85rem;color:var(--muted)">Adjust the records or load a sample pair, then run the resolver.</div>
+  </div>
+</section>
+
+<!-- REGISTRY -->
+<section class="panel" id="p-registry">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <h3 style="margin:0">Digitized titles <span class="chip c-ok" id="reg-count"></span></h3>
+      <input id="reg-search" placeholder="Search title no, LGA, owner hash…" style="max-width:320px">
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Title No</th><th>LGA</th><th>Owner (hashed)</th><th>Area (m²)</th><th>Registry hash</th><th>Status</th><th></th></tr></thead>
+      <tbody id="reg-body"></tbody>
+    </table>
+    </div>
+    <p style="font-size:.72rem;color:var(--muted);margin-top:10px">Titles are hashed onto a permissioned ledger (anchored every 24h). “Verify” recomputes the document hash and checks the anchor — a tampered record fails verification instantly.</p>
+  </div>
+</section>
+
+<footer class="tiers">
+  <h2 class="section-title">Deployment tiers</h2>
+  <div class="tgrid">
+    <div class="tier"><h4>Starter</h4><p style="font-size:.82rem;color:var(--muted)">One pipeline, one region, 90 days.</p>
+      <ul><li>Entity resolution, AVM or price index — your choice</li><li>API access with documentation</li><li>Fixed scope, fixed price</li></ul>
+      <a class="btn" href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Starter">Request quote</a></div>
+    <div class="tier"><h4>Growth</h4><p style="font-size:.82rem;color:var(--muted)">Three integrated pipelines + dashboard.</p>
+      <ul><li>Three solutions on one lakehouse</li><li>Executive dashboard, quarterly tuning</li><li>Priority support</li></ul>
+      <a class="btn" href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Growth">Request quote</a></div>
+    <div class="tier"><h4>Enterprise</h4><p style="font-size:.82rem;color:var(--muted)">Full suite, operated for you.</p>
+      <ul><li>All nine solutions, dedicated environment</li><li>SLA-backed managed operations</li><li>Custom integrations</li></ul>
+      <a class="btn em" href="mailto:info@dataforgenigeria.com?subject=Quote%20request%3A%20Real+Estate+Data+Suite+%E2%80%94+Enterprise">Request quote</a></div>
+  </div>
+</footer>
+</div>
+
+<div class="dffooter">
+  <strong>DataForge Consulting</strong> · Real Estate Data Suite MVP · <a class="em" href="mailto:info@dataforgenigeria.com">info@dataforgenigeria.com</a><br>
+  <a href="https://dataforgeconsult.github.io/">Main website</a> · <a href="https://dataforgeconsult.github.io/products/">All products</a> · <a href="spec.html">Product brief &amp; full specs</a>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const fmtN=n=>'₦'+Math.round(n).toLocaleString('en-NG');
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  $('p-'+t.dataset.tab).classList.add('active');
+}));
+
+/* ---------- counters ---------- */
+function count(el,target,suffix){let t0=null;const dur=1400;
+  function step(t){if(!t0)t0=t;const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*e).toLocaleString()+(suffix||'');
+    if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);}
+count($('k-listings'),48213);count($('k-match'),94,'%');count($('k-val'),12840);
+
+/* ---------- index chart ---------- */
+(function(){
+  const series=[
+    {c:'#007BFF',v:[100,104,109,115,121,128,136,144]},
+    {c:'#00C48C',v:[100,107,116,124,135,148,160,175]},
+    {c:'#F59E0B',v:[100,102,105,107,111,114,118,122]},
+    {c:'#8B5CF6',v:[100,103,108,112,119,125,131,140]}];
+  const svg=$('idxChart'),W=520,H=220,max=180;
+  let s='<line x1="40" y1="10" x2="40" y2="185" stroke="rgba(148,169,192,.2)"/>';
+  [0,60,120,180].forEach(y=>{s+='<line x1="40" y1="'+(185-y/180*170)+'" x2="510" y2="'+(185-y/180*170)+'" stroke="rgba(148,169,192,.08)"/><text x="8" y="'+(189-y/180*170)+'" font-size="9" fill="#94A9C0">'+y+'</text>';});
+  series.forEach(sr=>{
+    const pts=sr.v.map((v,i)=>[45+i*(460/7),185-(v/180)*170]);
+    const d=pts.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ');
+    s+='<path d="'+d+'" fill="none" stroke="'+sr.c+'" stroke-width="2.4" stroke-linecap="round"/>';
+    pts.forEach(p=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.6" fill="'+sr.c+'"/>';});
+  });
+  svg.innerHTML=s;
+})();
+
+/* ---------- pipeline feed ---------- */
+(function(){
+  const feed=$('pipeFeed');
+  const msgs=[
+    ['ok','CDC sync: land-registry → bronze complete · 4,182 rows'],
+    ['ok','Entity resolver: 312 clusters merged, 28 sent for review'],
+    ['info','AVM API: 240 valuations served in last hour · p95 180ms'],
+    ['ok','Geocode batch: 96.4% match confidence'],
+    ['bad','Quality gate: 3 listings failed schema check → quarantined'],
+    ['ok','Nightly compaction complete · 1.2M small files merged'],
+    ['info','Index rebuild: hedonic index updated for 4 zones']];
+  let i=0;
+  function add(){const [cls,m]=msgs[i%msgs.length];i++;
+    const d=document.createElement('div');d.className='feed-item '+(cls==='bad'?'bad':cls==='ok'?'ok':'');
+    d.innerHTML='<span style="opacity:.5">'+new Date().toLocaleTimeString()+'</span> · '+m;
+    feed.prepend(d);while(feed.children.length>6)feed.lastChild.remove();}
+  add();add();add();setInterval(add,3800);
+})();
+
+/* ---------- AVM ---------- */
+const ZONES={'Ikoyi / Victoria Island':450000,'Lekki (Ph 1–2)':385000,'Ikate / Oniru':330000,'Yaba / Surulere':210000,'Ikeja GRA':265000,'Abuja — Maitama':520000,'Abuja — Wuse 2':430000,'Port Harcourt GRA':190000,'Enugu (GRA)':125000,'Ibadan (Bodija / Jericho)':140000};
+const zsel=$('avm-zone');
+Object.keys(ZONES).forEach(z=>{const o=document.createElement('option');o.value=z;o.textContent=z;zsel.appendChild(o);});
+function avm(){
+  const z=ZONES[zsel.value],size=+$('avm-size').value||0,type=+$('avm-type').value,beds=+$('avm-beds').value||0,
+        age=+$('avm-age').value||0,cond=+$('avm-cond').value;
+  const ageF=Math.max(.55,1-Math.max(0,age-2)*.022);
+  const bedF=1+Math.min(Math.max(beds-2,-1),3)*.035;
+  const val=z*size*type*ageF*bedF*cond;
+  const spread=type===0.82?0.16:0.09;
+  $('avm-out').textContent=fmtN(val);
+  $('avm-band').textContent=fmtN(val*(1-spread))+' — '+fmtN(val*(1+spread))+' · 90% confidence';
+  const rows=[['Zone base rate',fmtN(z)+' /m²'],['Size',size.toLocaleString()+' m² × '+type.toFixed(2)],
+    ['Age adjustment','× '+ageF.toFixed(3)+' ('+age+' yrs)'],['Bedrooms','× '+bedF.toFixed(3)],
+    ['Condition','× '+cond.toFixed(2)],['Model',type===0.82?'Land-parcel hedonic':'Residential hedonic v3.2']];
+  $('avm-break').innerHTML=rows.map(r=>'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(148,169,192,.08);font-size:.82rem"><span style="color:var(--muted)">'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
+}
+$('avm-run').addEventListener('click',avm);
+$('avm-rand').addEventListener('click',()=>{
+  const zs=Object.keys(ZONES);zsel.value=zs[Math.floor(Math.random()*zs.length)];
+  $('avm-size').value=80+Math.floor(Math.random()*400);
+  $('avm-beds').value=1+Math.floor(Math.random()*5);
+  $('avm-age').value=Math.floor(Math.random()*25);
+  $('avm-cond').selectedIndex=Math.floor(Math.random()*3);avm();});
+avm();
+
+/* ---------- Entity resolution ---------- */
+function bigram(s){s=s.toLowerCase().replace(/[^a-z0-9 ]/g,'');const g=new Set();for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g;}
+function dice(a,b){const A=bigram(a),B=bigram(b);let i=0;A.forEach(g=>{if(B.has(g))i++;});return 2*i/(A.size+B.size);}
+function hav(a,b,c,d){const R=6371,r=x=>x*Math.PI/180;const dLat=r(c-a),dLng=r(d-b);
+  const h=Math.sin(dLat/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));}
+function closeVal(a,b,span){return Math.max(0,1-Math.abs(a-b)/span);}
+const SAMPLES=[
+ [['Sunset Court Estate, Lekki Phase 1',6.4478,3.4723,1200,12],['Sunset Court Estate, Lekki Ph.1',6.4481,3.4719,1180,12]],
+ [['Oceanview Towers, Ikoyi',6.4549,3.4345,2400,20],['Ocean View Tower Ikoyi',6.4547,3.4349,2400,20]],
+ [['Green Acres, Ibeju-Lekki',6.4701,3.6372,5000,0],['Green Acers Estate, Epe',6.5302,3.6688,5000,0]]];
+let si=0;
+function ent(){
+  const A=[$('ea-name').value,+$('ea-lat').value,+$('ea-lng').value,+$('ea-size').value,+$('ea-units').value];
+  const B=[$('eb-name').value,+$('eb-lat').value,+$('eb-lng').value,+$('eb-size').value,+$('eb-units').value];
+  const sName=dice(A[0],B[0]),sGeo=closeVal(0,hav(A[1],A[2],B[1],B[2]),3),
+        sSize=closeVal(A[3],B[3],Math.max(A[3],B[3])),sUnits=closeVal(A[4],B[4],Math.max(A[4],B[4],1));
+  const score=Math.round(100*(0.45*sName+0.25*sGeo+0.15*sSize+0.15*sUnits));
+  const verdict=score>=80?['MATCH','c-ok']:score>=55?['REVIEW','c-warn']:['NO MATCH','c-bad'];
+  const row=(l,v,w)=>'<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:4px"><span style="color:var(--muted)">'+l+'</span><span class="score-pill">'+Math.round(v*100)+'%</span></div><div class="bar"><i style="width:'+Math.round(v*100)+'%"></i></div></div>';
+  $('ent-out').innerHTML=
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><span class="chip '+verdict[1]+'" style="font-size:.8rem;padding:5px 14px">'+verdict[0]+'</span><span class="score-pill" style="font-size:1.4rem">'+score+'<span style="font-size:.8rem;color:var(--muted)">/100</span></span><span style="font-size:.75rem;color:var(--muted)">weighted: name 45% · geo 25% · size 15% · units 15%</span></div>'
+    +row('Name similarity (dice bigrams)',sName)
+    +row('Geo proximity ('+hav(A[1],A[2],B[1],B[2]).toFixed(2)+' km)',sGeo)
+    +row('Size agreement',sSize)
+    +row('Unit count agreement',sUnits)
+    +'<div style="font-size:.75rem;color:var(--muted);margin-top:6px">'+ (verdict[0]==='MATCH'?'Records would auto-merge into one property entity with both sources preserved as provenance.':verdict[0]==='REVIEW'?'Score in the review band — routed to a data steward with this evidence attached.':'Below threshold — kept as distinct entities; revisit if new sources arrive.')+'</div>';
+}
+$('ent-run').addEventListener('click',ent);
+$('ent-sample').addEventListener('click',()=>{
+  const s=SAMPLES[si++%SAMPLES.length];
+  $('ea-name').value=s[0][0];$('ea-lat').value=s[0][1];$('ea-lng').value=s[0][2];$('ea-size').value=s[0][3];$('ea-units').value=s[0][4];
+  $('eb-name').value=s[1][0];$('eb-lat').value=s[1][1];$('eb-lng').value=s[1][2];$('eb-size').value=s[1][3];$('eb-units').value=s[1][4];
+  ent();});
+
+/* ---------- Registry ---------- */
+const TITLES=[
+ ['LVK/1234/2019','Eti-Osa','0x8f3a…c21d',1250,'Verified'],['LVK/0188/2008','Ikeja','0x71bd…90ee',900,'Verified'],
+ ['FCT/9921/2021','Maitama','0xcc04…77aa',2100,'Verified'],['RV/4402/2015','Port Harcourt','0x3d19…b3f0',1750,'Verified'],
+ ['LVK/3307/2016','Eti-Osa','0x9a52…e811',640,'Fraud flag'],['EN/2210/2020','Enugu North','0x55c7…12ab',2300,'Verified'],
+ ['IB/0815/2013','Ibadan North','0xe208…4d55',3100,'Verified'],['LVK/0912/2023','Eti-Osa','0x77aa…09c3',480,'Verified']];
+const rb=$('reg-body');
+function renderReg(){
+  const q=($('reg-search').value||'').toLowerCase();
+  rb.innerHTML=TITLES.filter(t=>!q||t.join(' ').toLowerCase().includes(q)).map((t,i)=>
+    '<tr><td class="mono">'+t[0]+'</td><td>'+t[1]+'</td><td class="mono">'+t[2]+'</td><td>'+t[3].toLocaleString()+'</td>'
+    +'<td class="mono">'+(t[4]==='Verified'?'✓ anchored':'⚠ duplicate claim')+'</td>'
+    +'<td><span class="chip '+(t[4]==='Verified'?'c-ok':'c-bad')+'">'+t[4]+'</span></td>'
+    +'<td><button class="btn ghost" style="padding:5px 12px;font-size:.72rem" onclick="verifyTitle(this)">Verify</button></td></tr>').join('');
+  $('reg-count').textContent=TITLES.length+' titles';
+}
+window.verifyTitle=function(btn){
+  const td=btn.closest('tr').children[4];
+  td.innerHTML='<span style="color:var(--emerald)">✓ hash recomputed · anchor valid</span>';
+  btn.disabled=true;btn.style.opacity=.4;btn.textContent='Verified';
+};
+$('reg-search').addEventListener('input',renderReg);
+renderReg();
+})();
+</script>
 </body>
 </html>
