@@ -95,6 +95,7 @@ footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(25
   <button class="tab" data-tab="leg">Legislative</button>
   <button class="tab" data-tab="jud">Judicial</button>
   <button class="tab" data-tab="griev">Grievances</button>
+  <button class="tab" data-tab="sectors">Sectors</button>
 </nav>
 
 <!-- EXECUTIVE -->
@@ -191,6 +192,39 @@ footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(25
     <div class="card">
       <h3>Public tracker <span class="chip c-ok" id="g-count"></span></h3>
       <div class="feed" id="g-feed" style="max-height:360px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTORS -->
+<section class="panel" id="p-sectors">
+  <div class="grid g3">
+    <div class="card">
+      <h3>Health sector <span class="chip c-info">pilot module</span></h3>
+      <div class="bar-row"><span class="nm" style="width:130px">Paracetamol 500mg</span><div class="bar"><i style="width:64%"></i></div><span class="vl">₦142</span></div>
+      <div class="bar-row"><span class="nm" style="width:130px">Amoxicillin 250mg</span><div class="bar"><i style="width:88%"></i></div><span class="vl">₦980</span></div>
+      <div class="bar-row"><span class="nm" style="width:130px">Insulin (100IU)</span><div class="bar"><i style="width:100%;background:linear-gradient(90deg,var(--amber),var(--red))"></i></div><span class="vl" style="color:var(--red)">₦14.2k ⚠</span></div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:10px">Procurement price vs reference band. Insulin flagged: 41% above reference — anomaly report auto-filed to the procurement board.</p>
+      <div class="grid g2" style="margin-top:12px">
+        <div class="kpi"><div class="v">78%</div><div class="l">Hospital occupancy</div></div>
+        <div class="kpi"><div class="v">31 h</div><div class="l">Outbreak alert → response</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Education sector <span class="chip c-info">pilot module</span></h3>
+      <div class="bar-row"><span class="nm" style="width:130px">Lagos</span><div class="bar"><i style="width:86%"></i></div><span class="vl">₦92k/stu</span></div>
+      <div class="bar-row"><span class="nm" style="width:130px">Rivers</span><div class="bar"><i style="width:64%"></i></div><span class="vl">₦68k</span></div>
+      <div class="bar-row"><span class="nm" style="width:130px">Kano</span><div class="bar"><i style="width:48%"></i></div><span class="vl">₦51k</span></div>
+      <div class="bar-row"><span class="nm" style="width:130px">Enugu</span><div class="bar"><i style="width:52%"></i></div><span class="vl">₦55k</span></div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:10px">Funding per student (termly). Teacher attendance 88% (aggregated, privacy-preserving) · WAEC pass rate 54% (+6 pts YoY).</p>
+    </div>
+    <div class="card">
+      <h3>Whistleblower channel <span class="chip c-ok">encrypted</span></h3>
+      <label>Report (anonymous)</label>
+      <textarea id="w-text" rows="4" placeholder="Describe what you witnessed — do not include your name…"></textarea>
+      <div style="margin-top:14px"><button class="btn em" id="w-send">Submit securely</button></div>
+      <p id="w-msg" style="font-size:.78rem;color:var(--emerald);margin-top:8px"></p>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:10px">End-to-end encrypted · no IP logging · legal-protection referral on download. Your reference code lets you check status without revealing identity.</p>
     </div>
   </div>
 </section>
@@ -331,6 +365,16 @@ $('g-submit').addEventListener('click',()=>{
   renderG();
 });
 renderG();
+
+/* whistleblower */
+$('w-send').addEventListener('click',()=>{
+  const t=$('w-text').value.trim();
+  if(!t){$('w-msg').textContent='Please describe the report first.';$('w-msg').style.color='var(--red)';return;}
+  const code='WB-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  try{const w=JSON.parse(localStorage.getItem('ogp-whistle')||'[]');w.unshift({code,at:Date.now()});localStorage.setItem('ogp-whistle',JSON.stringify(w));}catch(e){}
+  $('w-text').value='';$('w-msg').style.color='var(--emerald)';
+  $('w-msg').textContent='Received. Reference code '+code+' — keep it to check status.';
+});
 })();
 </script>
 </body>

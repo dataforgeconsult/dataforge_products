@@ -88,6 +88,7 @@ svg text{font-family:Inter,sans-serif}
   <button class="tab" data-tab="fuel">Fuel-Chain</button>
   <button class="tab" data-tab="flare">Flare-Guard</button>
   <button class="tab" data-tab="rev">Revenue-Shield</button>
+  <button class="tab" data-tab="res">Reservoir AI</button>
 </nav>
 
 <!-- OVERVIEW -->
@@ -244,6 +245,28 @@ svg text{font-family:Inter,sans-serif}
   </div>
 </section>
 
+<!-- RESERVOIR AI -->
+<section class="panel" id="p-res">
+  <div class="grid g4">
+    <div class="card kpi"><div class="v">1.4 PB</div><div class="l">Reservoir data lake (sample)</div></div>
+    <div class="card kpi"><div class="v">52</div><div class="l">Integrated data types</div></div>
+    <div class="card kpi"><div class="v">90%</div><div class="l">Forecast correlation (90-day)</div></div>
+    <div class="card kpi"><div class="v">4</div><div class="l">Sweet spots ranked</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <h3>Production forecast — next 90 days <span class="chip c-info">ensemble · uncertainty quantified</span></h3>
+      <svg id="resChart2" viewBox="0 0 520 220" style="width:100%"></svg>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:6px">CNN + transformer ensemble with Gaussian-process uncertainty. Cone widens with horizon — plan commitments against P25, not P50.</p>
+    </div>
+    <div class="card">
+      <h3>Prospectivity map — Block X <span class="chip c-info">click a cell</span></h3>
+      <svg id="sweetMap" viewBox="0 0 520 250" style="width:100%"></svg>
+      <div id="sweet-out" style="font-size:.82rem;color:var(--muted);margin-top:8px">Composite of seismic attributes, porosity and saturation models. Warm cells = higher prospectivity; circles = top-ranked sweet spots.</div>
+    </div>
+  </div>
+</section>
+
 <footer class="tiers">
   <h2 class="section-title">Deployment tiers</h2>
   <div class="tgrid">
@@ -376,6 +399,50 @@ const fld=$('fieldFeed');let fdi=0;
 function addFld(){const [c,m]=FLD[fdi++%FLD.length];const d=document.createElement('div');d.className='feed-item '+c;
   d.innerHTML='<span style="opacity:.5">'+new Date().toLocaleTimeString()+'</span> · '+m;fld.prepend(d);while(fld.children.length>4)fld.lastChild.remove();}
 addFld();addFld();addFld();
+
+/* reservoir forecast */
+(function(){
+  const hist=[],fc=[],lo=[],hi=[];let x=118;
+  for(let i=0;i<14;i++){x+=Math.random()*8-3.6;hist.push(Math.round(x));}
+  let f=hist[13];
+  for(let i=0;i<9;i++){f+=Math.random()*7-3;fc.push(Math.round(f));lo.push(Math.round(f-4-i*1.3));hi.push(Math.round(f+4+i*1.3));}
+  const max=150,min=95,Y=v=>190-((v-min)/(max-min))*165;
+  let s='<line x1="35" y1="'+Y(125)+'" x2="495" y2="'+Y(125)+'" stroke="rgba(148,169,192,.3)" stroke-dasharray="4 4"/>';
+  const hp=hist.map((v,i)=>[35+i*(300/13),Y(v)]);
+  const fp=fc.map((v,i)=>[335+i*(160/8),Y(v)]);
+  s+='<path d="'+hp.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ')+'" fill="none" stroke="#007BFF" stroke-width="2.4"/>';
+  const cone=fp.map((p,i)=>[p[0],Y(hi[i])]).concat(fp.slice().reverse().map((p,i)=>[p[0],Y(lo[8-i])]));
+  s+='<polygon points="'+cone.map(p=>p[0]+','+p[1]).join(' ')+'" fill="rgba(0,196,140,.14)"/>';
+  s+='<path d="'+fp.map((p,i)=>(i?'L':'M')+p[0]+','+p[1]).join(' ')+'" fill="none" stroke="#00C48C" stroke-width="2.4" stroke-dasharray="6 4"/>';
+  hp.forEach(p=>{s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.4" fill="#007BFF"/>';});
+  s+='<line x1="335" y1="15" x2="335" y2="190" stroke="rgba(148,169,192,.3)" stroke-dasharray="3 4"/>';
+  s+='<text x="342" y="24" font-size="9" fill="#00C48C">forecast</text><text x="40" y="24" font-size="9" fill="#94A9C0">bpd, thousands</text>';
+  $('resChart2').innerHTML=s;
+})();
+
+/* sweet-spot map */
+(function(){
+  const scores=[];
+  for(let i=0;i<60;i++)scores.push(Math.round(20+70*Math.exp(-(Math.pow(i%10-6.2,2)+Math.pow(Math.floor(i/10)-2.4,2))/9)+Math.random()*12));
+  const col=v=>v>75?'#F43F5E':v>60?'#F59E0B':v>45?'#007BFF':'#0E3054';
+  let s='';const best=[];
+  scores.forEach((v,i)=>{
+    const cx=20+(i%10)*48,cy=15+Math.floor(i/10)*37;
+    if(v>=Math.max.apply(null,scores)-2)best.push([cx,cy,v,i]);
+    s+='<rect x="'+cx+'" y="'+cy+'" width="44" height="33" rx="6" fill="'+col(v)+'" opacity="'+(0.35+v/130)+'" data-c="'+i+'" style="cursor:pointer"><title>score '+v+'</title></rect>';
+  });
+  best.slice(0,3).forEach(b=>{s+='<circle cx="'+(b[0]+22)+'" cy="'+(b[1]+16)+'" r="5" fill="none" stroke="#fff" stroke-width="1.6"/>';});
+  s+='<text x="20" y="245" font-size="9" fill="#94A9C0">Block X · 10×6 grid · circles = top-ranked sweet spots</text>';
+  $('sweetMap').innerHTML=s;
+  $('sweetMap').addEventListener('click',e=>{
+    const r=e.target.closest('rect');if(!r)return;
+    const v=scores[+r.dataset.c],i=+r.dataset.c;
+    const rank=v>=Math.max.apply(null,scores)-2?'<b style="color:var(--emerald)">RANKED SWEET SPOT</b>':'prospectivity '+v+'/100';
+    $('sweet-out').innerHTML='<b>Cell '+String.fromCharCode(65+Math.floor(i/10))+(i%10+1)+'</b> — '+rank
+      +'<br>Estimated recovery: <b>'+(1.8+v*0.06).toFixed(1)+' MMbbl</b> · confidence '+(v>60?'high':'medium')
+      +'<br>Drivers: porosity '+(8+v/10).toFixed(1)+'%, net-to-gross '+(42+v/4).toFixed(0)+'%, saturation '+(48+v/5).toFixed(0)+'%.';
+  });
+})();
 })();
 </script>
 </body>

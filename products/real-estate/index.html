@@ -95,6 +95,7 @@ footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(25
   <button class="tab" data-tab="avm">AVM Calculator</button>
   <button class="tab" data-tab="entity">Entity Resolution</button>
   <button class="tab" data-tab="registry">Land Registry</button>
+  <button class="tab" data-tab="rentops">Rent &amp; Ops</button>
 </nav>
 
 <!-- OVERVIEW -->
@@ -214,6 +215,37 @@ footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(25
     </table>
     </div>
     <p style="font-size:.72rem;color:var(--muted);margin-top:10px">Titles are hashed onto a permissioned ledger (anchored every 24h). “Verify” recomputes the document hash and checks the anchor — a tampered record fails verification instantly.</p>
+  </div>
+</section>
+
+<!-- RENT & OPS -->
+<section class="panel" id="p-rentops">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Rent-default predictor <span class="chip c-info">behavioral scoring</span></h3>
+      <div class="grid g2">
+        <div><label>Monthly rent (₦)</label><input id="r-rent" type="number" value="1500000"></div>
+        <div><label>Household income (₦/mo)</label><input id="r-inc" type="number" value="650000"></div>
+      </div>
+      <div class="grid g2">
+        <div><label>On-time payments (last 12)</label><input id="r-ontime" type="number" value="10"></div>
+        <div><label>Tenancy (months)</label><input id="r-tenure" type="number" value="14"></div>
+      </div>
+      <label>Mobile-money history</label>
+      <select id="r-mm"><option value="0.85">Verified, 12+ months</option><option value="1.0">Partial</option><option value="1.3">None</option></select>
+      <div style="margin-top:16px"><button class="btn" id="r-run">Score tenant</button></div>
+      <div id="r-out" style="margin-top:16px"></div>
+    </div>
+    <div class="card">
+      <h3>Maintenance triage <span class="chip c-info">NLP classification</span></h3>
+      <label>Tenant complaint</label>
+      <textarea id="m-text" rows="3">No water since morning, pipe is leaking under the kitchen sink</textarea>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="m-run">Classify &amp; dispatch</button>
+        <button class="btn ghost" id="m-sample" style="padding:11px 16px">Sample</button>
+      </div>
+      <div id="m-out" style="margin-top:16px;font-size:.85rem;color:var(--muted)">The classifier routes WhatsApp / email / voice complaints to trade teams with an SLA.</div>
+    </div>
   </div>
 </section>
 
@@ -383,6 +415,37 @@ window.verifyTitle=function(btn){
 };
 $('reg-search').addEventListener('input',renderReg);
 renderReg();
+
+/* rent-default predictor */
+$('r-run').addEventListener('click',()=>{
+  const rent=+$('r-rent').value||1,inc=+$('r-inc').value||1,on=+$('r-ontime').value||0,ten=+$('r-tenure').value||0,mm=+$('r-mm').value;
+  const ratio=rent/inc;
+  const logit=-3.2+2.4*ratio+0.14*(12-on)-0.02*Math.min(ten,36)+0.9*(mm-1);
+  const p=1/(1+Math.exp(-logit));
+  const band=p<0.15?['Low risk','c-ok','Standard deposit + monthly reminders']:p<0.35?['Medium risk','c-warn','1.5× deposit + standing debit mandate']:['High risk','c-bad','2× deposit + guarantor required'];
+  $('r-out').innerHTML='<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap"><span class="chip '+band[1]+'" style="font-size:.85rem;padding:6px 14px">'+band[0]+'</span><span style="font-family:Space Grotesk;font-weight:700;font-size:1.5rem">'+Math.round(p*100)+'%</span><span style="font-size:.75rem;color:var(--muted)">default prob. (30d)</span></div>'
+   +'<div class="bar" style="margin-bottom:10px"><i style="width:'+Math.min(100,Math.round(p*100))+'%;background:'+(p<0.15?'var(--emerald)':p<0.35?'var(--amber)':'var(--red)')+'"></i></div>'
+   +'<p style="font-size:.82rem;color:var(--muted)">Drivers: rent-to-income '+(ratio*100).toFixed(0)+'% · on-time '+on+'/12 · tenancy '+ten+' mo. Recommendation: '+band[2]+'.</p>';
+});
+
+/* maintenance NLP triage */
+const MKEYS=[['PLUMBING',['pipe','leak','water','toilet','sink','drain','sewage']],['ELECTRICAL',['light','socket','wire','power','fan','ac','breaker','electric']],['STRUCTURAL',['roof','door','wall','crack','window','ceiling']]];
+const MSAMPLES=['No light in the whole flat since yesterday, breaker keeps tripping','The roof is leaking badly in the bedroom when it rains','AC unit in the living room is blowing warm air'];
+let msi=0;
+function classifyM(){
+  const t=$('m-text').value.toLowerCase();
+  let cat='GENERAL',hits=0;
+  MKEYS.forEach(k=>{const h=k[1].filter(w=>t.includes(w)).length;if(h>hits){cat=k[0];hits=h;}});
+  const emerg=/burst|no water|no light|flood|spark/.test(t);
+  const sla=emerg?'4 hours':'48 hours',mins=emerg?240:2880;
+  $('m-out').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'
+   +'<span class="chip c-info" style="font-size:.8rem;padding:5px 12px">'+cat+'</span>'
+   +'<span class="chip '+(emerg?'c-bad':'c-warn')+'" style="font-size:.8rem;padding:5px 12px">'+(emerg?'EMERGENCY':'STANDARD')+'</span>'
+   +'<span class="chip c-ok" style="font-size:.8rem;padding:5px 12px">SLA '+sla+'</span></div>'
+   +'<p style="font-size:.82rem;color:var(--muted)">Work order <b class="mono">WO-'+(1000+Math.floor(Math.random()*9000))+'</b> created and routed to the '+cat.toLowerCase()+' team · '+hits+' keyword signal(s) · expected resolution '+mins+' min · tenant notified via SMS.</p>';
+}
+$('m-run').addEventListener('click',classifyM);
+$('m-sample').addEventListener('click',()=>{$('m-text').value=MSAMPLES[msi++%MSAMPLES.length];classifyM();});
 })();
 </script>
 </body>

@@ -95,6 +95,7 @@ footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(25
   <button class="tab" data-tab="entity">Entity Resolution</button>
   <button class="tab" data-tab="counter">Counterfeit Watch</button>
   <button class="tab" data-tab="recon">Reconciliation</button>
+  <button class="tab" data-tab="mesh">Mesh &amp; Promo</button>
 </nav>
 
 <!-- COMMAND -->
@@ -214,6 +215,37 @@ footer.tiers .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(25
   </div>
 </section>
 
+<!-- MESH & PROMO -->
+<section class="panel" id="p-mesh">
+  <div class="grid g2">
+    <div class="card">
+      <h3>Data mesh catalog <span class="chip c-info">F5 · cross-brand</span></h3>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Domain</th><th>Owner</th><th>Data products</th><th>Freshness</th><th>Certified</th></tr></thead>
+        <tbody>
+          <tr><td>Sales — Nigeria</td><td>Commercial NG</td><td class="mono">daily_sales, retailer_360</td><td>2h</td><td><span class="chip c-ok">✓</span></td></tr>
+          <tr><td>Supply — EU</td><td>Ops Europe</td><td class="mono">demand_forecast, inventory</td><td>6h</td><td><span class="chip c-ok">✓</span></td></tr>
+          <tr><td>Finance — Global</td><td>Group Finance</td><td class="mono">cash_ledger, margin_by_sku</td><td>4h</td><td><span class="chip c-ok">✓</span></td></tr>
+          <tr><td>Brand Protection</td><td>Legal</td><td class="mono">batch_trace, alerts_rt</td><td>real-time</td><td><span class="chip c-warn">pending</span></td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:10px">Acquired brands keep their own ERPs (SAP, Oracle) — Airbyte connectors feed governed domain models; analysts query across all brands with no custom ETL.</p>
+      <label style="margin-top:14px">Cross-brand query demo</label>
+      <select id="mesh-q"><option value="0">Top SKUs by revenue — all regions, last 30 days</option><option value="1">Stockout risk by warehouse — next 7 days</option><option value="2">Margin by brand — Nigeria vs EU</option></select>
+      <div id="mesh-out" style="margin-top:12px;font-size:.82rem;color:var(--muted)"></div>
+    </div>
+    <div class="card">
+      <h3>Promotion engine simulator <span class="chip c-info">F6 · real-time</span></h3>
+      <label>Region</label>
+      <select id="p-region"><option>Lagos</option><option>Abuja</option><option>Kano</option><option>Port Harcourt</option></select>
+      <label>Discount depth: <span id="p-disc-v" style="color:var(--text)">15%</span></label>
+      <input id="p-disc" type="range" min="5" max="40" value="15" style="padding:0;accent-color:#007BFF">
+      <div style="margin-top:16px"><button class="btn" id="p-run">Simulate promotion</button></div>
+      <div id="p-out" style="margin-top:16px"></div>
+    </div>
+  </div>
+</section>
+
 <footer class="tiers">
   <h2 class="section-title">Deployment tiers</h2>
   <div class="tgrid">
@@ -326,6 +358,29 @@ function renderRc(){
   $('rc-count').textContent=rows.length+' entries';
 }
 $('rc-filter').addEventListener('change',renderRc);renderRc();
+
+/* data mesh query demo */
+const MESHQ=[
+ [[' detergent 900g','₦182M'],['Beverage 50cl ×12','₦164M'],['Cooking oil 5L','₦121M'],['Soap bar ×6','₦88M']],
+ [['Lagos WH','Low risk'],['Kano WH','Moderate — replenish detergent'],['Enugu WH','High — oil 5L, 4 days cover']],
+ [['HomeCare NG','31%'],['HomeCare EU','28%'],['Refresh NG','24%'],['Refresh EU','27%']]];
+function runMesh(){
+  $('mesh-out').innerHTML='<table><tbody>'+MESHQ[+$('mesh-q').value].map(r=>'<tr><td style="padding:6px 10px;color:var(--text)">'+r[0]+'</td><td style="padding:6px 10px;text-align:right;color:var(--emerald);font-weight:600">'+r[1]+'</td></tr>').join('')+'</tbody></table>'
+   +'<p style="margin-top:8px;font-size:.72rem">Served from certified data products — 12-month aggregate returned in 3.8s.</p>';
+}
+$('mesh-q').addEventListener('change',runMesh);runMesh();
+
+/* promotion simulator */
+$('p-disc').addEventListener('input',()=>{$('p-disc-v').textContent=$('p-disc').value+'%';});
+$('p-run').addEventListener('click',()=>{
+  const d=+$('p-disc').value,uplift=Math.min(58,Math.round(d*2.1+8)),margin=Math.round(18-d*0.9);
+  $('p-out').innerHTML='<div class="grid g2">'
+   +'<div class="kpi"><div class="v" style="color:var(--emerald)">+'+uplift+'%</div><div class="l">Projected volume uplift · '+$('p-region').value+'</div></div>'
+   +'<div class="kpi"><div class="v" style="color:'+(margin>0?'var(--emerald)':'var(--red)')+'">'+margin+'%</div><div class="l">Incremental margin after discount</div></div></div>'
+   +'<div style="display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.8rem;color:var(--muted)"><span style="width:100px">baseline</span><div class="bar" style="flex:1"><i style="width:45%"></i></div><span>100</span></div>'
+   +'<div style="display:flex;gap:10px;align-items:center;font-size:.8rem;color:var(--muted)"><span style="width:100px">with promo</span><div class="bar" style="flex:1"><i style="width:'+Math.min(100,Math.round(45*(1+uplift/100)))+'%"></i></div><span>'+Math.round(100*(1+uplift/100))+'</span></div>'
+   +(margin<0?'<p style="color:var(--red);font-size:.78rem;margin-top:10px">Margin-negative at this depth — the engine would cap the promo at 20% or require margin-positive bundle pairing.</p>':'<p style="color:var(--muted);font-size:.78rem;margin-top:10px">Within guardrails — eligible for auto-approval and same-day activation in the trade app.</p>');
+});
 })();
 </script>
 </body>
