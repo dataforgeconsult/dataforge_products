@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataforge-realestate"
+version = "1.0.0"
+description = "DataForge Real Estate Suite - multi-tenant property data platform"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110", "uvicorn[standard]>=0.29", "sqlalchemy>=2.0", "pydantic>=2.6", "pydantic-settings>=2.2",
+  "python-multipart>=0.0.9", "PyJWT[crypto]>=2.8", "cryptography>=42", "httpx>=0.27", "numpy>=1.26", "pandas>=2.2",
+  "scikit-learn>=1.4", "joblib>=1.3", "pyyaml>=6", "kafka-python>=2.0", "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg2-binary>=2.9"]
+ml = ["xgboost>=2.0", "rapidfuzz>=3.6"]
+ocr = ["pytesseract>=0.3", "Pillow>=10"]
+iot = ["paho-mqtt>=2.0"]
+spark = ["pyspark>=3.5", "pyarrow>=15"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+dfre = "dataforge_re.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dataforge_re*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,10 @@
+node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/var/
+*.db
+.env
+*.secrets.env
+kubeconfig*

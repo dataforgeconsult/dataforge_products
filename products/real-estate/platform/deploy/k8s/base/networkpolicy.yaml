@@ -1,0 +1,17 @@
+# Only the ingress controller reaches the API; pods may call out (DB, SMTP, Paystack/Stripe, Twilio, Kafka).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: dfre-api-ingress }
+spec:
+  podSelector: { matchLabels: { app: dfre-api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } } }]
+      ports: [{ port: 8090 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: dfre-worker-no-ingress }
+spec:
+  podSelector: { matchLabels: { app: dfre-worker } }
+  policyTypes: [Ingress]

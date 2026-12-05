@@ -1,0 +1,25 @@
+# Non-secret settings. Secrets (DB URL, secret key, payment/SMTP/Twilio keys) live in the Secret "dfre-secrets",
+# created by deploy/k8s/scripts/deploy.sh from GitHub environment secrets. Overlays patch the EDIT values.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: dfre-config }
+data:
+  DFRE_ENV_NAME: production
+  DFRE_BASE_URL: https://realestate.example.com          # EDIT per overlay
+  DFRE_COOKIE_SECURE: "true"
+  DFRE_BILLING_PROVIDER: manual                          # manual | paystack | stripe
+  DFRE_DEFAULT_CURRENCY: NGN
+  DFRE_TRIAL_DAYS: "14"
+  DFRE_SIGNUP_ENABLED: "true"
+  DFRE_SUPPORT_EMAIL: info@dataforgenigeria.com
+  DFRE_SALES_NOTIFY_EMAIL: info@dataforgenigeria.com
+  DFRE_SMTP_HOST: ""                                     # EDIT: e.g. smtp.sendgrid.net
+  DFRE_SMTP_PORT: "587"
+  DFRE_SMTP_FROM: "DataForge <no-reply@dataforgenigeria.com>"
+  DFRE_KAFKA_BOOTSTRAP_SERVERS: ""                       # optional
+  DFRE_KAFKA_TOPIC: dataforge.realestate.events
+  DFRE_LEDGER_ANCHOR_HOURS: "24"
+  DFRE_RATE_LIMIT_PER_MINUTE: "600"
+  DFRE_SUPERADMIN_EMAILS: '["admin@dataforgenigeria.com"]'   # EDIT: DataForge staff
+  DFRE_LOG_LEVEL: INFO
+  DFRE_WEB_CONCURRENCY: "2"

@@ -4,7 +4,7 @@ Industry product platforms by DataForge Consulting, built end-to-end from PRDs. 
 
 | Suite | Path | Focus |
 |---|---|---|
-| Real Estate Data Suite | `products/real-estate/` | 9 data solutions for property markets |
+| Real Estate Data Suite | `products/real-estate/` | 9 data solutions for property markets. Production platform (multi-tenant SaaS, tiers, sign-up, all nine solutions, Kubernetes + GitHub Actions) in [`products/real-estate/platform/`](products/real-estate/platform/README.md) |
 | OpenGov Pulse | `products/opengov-pulse/` | Governance transparency, all arms of government |
 | Trade Intelligence Hub | `products/trade-intelligence-hub/` | 8 modules for consumer goods |
 | Nexus Energy Intelligence | `products/nexus-energy/` | 6-module oil & gas intelligence suite |

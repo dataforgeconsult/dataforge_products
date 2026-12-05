@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: dfre-config }
+data:
+  DFRE_ENV_NAME: production
+  DFRE_BASE_URL: https://realestate.dataforgenigeria.com                           # EDIT if your domain differs
+  DFRE_BILLING_PROVIDER: paystack   # EDIT: manual | paystack | stripe
+  DFRE_SMTP_HOST: smtp.sendgrid.net                       # EDIT: your SMTP relay
+  DFRE_KAFKA_TOPIC: dataforge.realestate.events.production

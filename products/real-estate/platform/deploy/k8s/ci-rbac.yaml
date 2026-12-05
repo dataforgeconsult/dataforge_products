@@ -1,0 +1,24 @@
+# Least-privilege identity for GitHub Actions. Apply once per namespace:
+#   kubectl apply -n dfre-staging -f deploy/k8s/ci-rbac.yaml ; kubectl apply -n dfre -f deploy/k8s/ci-rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: dfre-deployer }
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: dfre-deployer-token, annotations: { kubernetes.io/service-account.name: dfre-deployer } }
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: dfre-deployer }
+rules:
+  - apiGroups: ["", apps, networking.k8s.io, autoscaling, policy, batch]
+    resources: [deployments, replicasets, services, configmaps, secrets, ingresses, horizontalpodautoscalers, poddisruptionbudgets, networkpolicies, pods, pods/log, pods/exec, cronjobs, jobs]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: dfre-deployer }
+subjects: [{ kind: ServiceAccount, name: dfre-deployer }]
+roleRef: { kind: Role, name: dfre-deployer, apiGroup: rbac.authorization.k8s.io }
