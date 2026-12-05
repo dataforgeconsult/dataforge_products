@@ -171,7 +171,7 @@ function Basics({ draft, set, editing }: any) {
           <input value={draft.recon_id} disabled={editing} onChange={(e) => set({ recon_id: e.target.value.replace(/[^A-Za-z0-9_-]/g, "_") })} placeholder="card_settlement_daily" />
         </Field>
         <Field label="Display name" required><input value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="Card settlement daily" /></Field>
-        <Field label="Owner (email or team)"><input value={draft.owner || ""} onChange={(e) => set({ owner: e.target.value })} placeholder="recon-ops@interswitchgroup.com" /></Field>
+        <Field label="Owner (email or team)"><input value={draft.owner || ""} onChange={(e) => set({ owner: e.target.value })} placeholder="recon-ops@dataforgenigeria.com" /></Field>
         <Field label="Tags"><TagInput value={draft.tags || []} onChange={(tags) => set({ tags })} placeholder="cards, settlement" /></Field>
         <Field label="Description" className="wide"><textarea value={draft.description || ""} onChange={(e) => set({ description: e.target.value })} /></Field>
         {editing && <Field label="What changed in this version?" className="wide"><input value={draft.version_comment || ""} onChange={(e) => set({ version_comment: e.target.value })} /></Field>}
@@ -642,7 +642,7 @@ function Outputs({ draft, set, cat }: any) {
         <h2>Email at the end of each run</h2>
         <div className="form-grid">
           {[["always", "Always"], ["on_success", "When it succeeds"], ["on_failure", "When it fails"], ["on_alert", "When an alert is raised"], ["cc", "Copy (cc)"]].map(([k, label]) => (
-            <Field key={k} label={label}><TagInput value={n[k] || []} onChange={(v) => sn({ [k]: v })} placeholder="name@interswitchgroup.com" /></Field>
+            <Field key={k} label={label}><TagInput value={n[k] || []} onChange={(v) => sn({ [k]: v })} placeholder="name@dataforgenigeria.com" /></Field>
           ))}
           <Field label="Subject" className="wide"><input className="code" value={n.subject || ""} onChange={(e) => sn({ subject: e.target.value })} placeholder="[Reconix][{{ status }}] {{ recon_name }} - {{ business_date }}" /></Field>
           <label className="check"><input type="checkbox" checked={n.attach_exception_sample !== false} onChange={(e) => sn({ attach_exception_sample: e.target.checked })} />Attach a sample of exceptions (CSV)</label>

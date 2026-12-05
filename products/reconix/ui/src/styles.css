@@ -1,17 +1,17 @@
-/* Reconix console — design tokens
-   ink    #13263F  sidebar, strong text        paper  #F5F7FA  work surface
-   ledger #1D5FA8  actions, links              rule   #DCE2EA  hairlines, inputs
-   match  #1A7F55  matched / ok                break  #B8740C  mismatches, warnings
+/* Reconix console (DataForge) — design tokens, from the DataForge palette (navy #0A2540, blue #007BFF, emerald #00C48C)
+   ink    #0A2540  sidebar, strong text        paper  #F5F7FA  work surface
+   ledger #0060C7  actions, links (DataForge blue, darkened for AA text contrast)   rule #DCE2EA hairlines, inputs
+   match  #007A57  matched / ok (DataForge emerald, darkened for AA)   break #B8740C mismatches, warnings
    fail   #B83A30  failures, critical          muted  #5E6B7C  secondary text
    Type: IBM Plex Sans (tabular figures for all counts); IBM Plex Mono only for code (SQL, YAML, ids). */
 :root {
-  --ink: #13263f; --ink-2: #1c3352; --paper: #f5f7fa; --surface: #ffffff; --ledger: #1d5fa8; --ledger-2: #174d8a;
-  --ledger-tint: #e8f0fa; --rule: #dce2ea; --rule-2: #c6cfdb; --text: #18222f; --muted: #5e6b7c;
-  --match: #1a7f55; --match-tint: #e5f4ec; --break: #b8740c; --break-tint: #fbf1e0; --fail: #b83a30; --fail-tint: #fbe9e7;
+  --ink: #0a2540; --ink-2: #102f52; --paper: #f5f7fa; --surface: #ffffff; --ledger: #0060c7; --ledger-2: #004fa3;
+  --ledger-tint: #e6f1ff; --rule: #dce2ea; --rule-2: #c6cfdb; --text: #18222f; --muted: #5e6b7c;
+  --match: #007a57; --match-tint: #e0f7ef; --break: #b8740c; --break-tint: #fbf1e0; --fail: #b83a30; --fail-tint: #fbe9e7;
   --idle: #8a96a6; --radius: 6px; --radius-lg: 10px;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-  --shadow-pop: 0 10px 30px rgba(19, 38, 63, .18);
+  --shadow-pop: 0 10px 30px rgba(10, 37, 64, .18);
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }

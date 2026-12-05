@@ -29,7 +29,7 @@ data:
   RECONIX_AI_FALLBACK_MODELS: kimi-2.6
   RECONIX_UI_BASE_URL: https://reconix.example.com
   # web console branding: logo comes from the reconix-brand ConfigMap mounted at /opt/reconix/brand
-  RECONIX_UI_BRAND_NAME: Interswitch
+  RECONIX_UI_BRAND_NAME: DataForge
   RECONIX_UI_PRODUCT_NAME: Reconix
   RECONIX_UI_LOGO_URL: /brand/logo.svg
   RECONIX_UI_BRAND_DIR: /opt/reconix/brand

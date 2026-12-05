@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     secret_key: str = ""  # REQUIRED in production; dev falls back to a key derived from the DB url (with a warning)
     discovery_timeout_seconds: int = 20
     ui_dir: str = ""  # built UI (ui/dist); auto-detected when empty
-    ui_brand_name: str = "Interswitch"
+    ui_brand_name: str = "DataForge"
     ui_product_name: str = "Reconix"
     ui_logo_url: str = "/brand/logo.svg"
 

@@ -13,5 +13,5 @@ data:
   RECONIX_KAFKA_BOOTSTRAP_SERVERS: kafka-1.bank.local:9092,kafka-2.bank.local:9092  # EDIT
   RECONIX_KAFKA_TOPIC: reconix.run.events
   RECONIX_SMTP_HOST: smtp.bank.local                                 # EDIT
-  RECONIX_SMTP_FROM: reconix@interswitchgroup.com                    # EDIT
+  RECONIX_SMTP_FROM: reconix@dataforgenigeria.com                    # EDIT
   RECONIX_WORKER_CONCURRENCY: "1"

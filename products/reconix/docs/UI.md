@@ -56,11 +56,11 @@ Enter your name or staff ID (it is recorded on runs, versions and approvals) and
 - "Test connection" and the dropdowns run **on the API server**, so the API pods or servers need network access to every source, in the same way the workers do.
 
 ## Branding (logo)
-The sidebar and sign-in page show the logo from `RECONIX_UI_LOGO_URL` (default `/brand/logo.svg`). Place the **official Interswitch logo** (light/reversed version, for the navy background) as `logo.svg`:
-- **Kubernetes**: `kubectl -n reconix create configmap reconix-brand --from-file=logo.svg=interswitch-logo-light.svg`. It is mounted at `/opt/reconix/brand`, with no rebuild needed.
+The sidebar and sign-in page show the logo from `RECONIX_UI_LOGO_URL` (default `/brand/logo.svg`). The DataForge logo (light version, for the navy sidebar) ships as `ui/public/brand/logo.svg`. To use a different logo, replace `logo.svg`:
+- **Kubernetes**: `kubectl -n reconix create configmap reconix-brand --from-file=logo.svg=dataforge-logo-light.svg`. It is mounted at `/opt/reconix/brand`, with no rebuild needed.
 - **VM / Docker**: set `RECONIX_UI_BRAND_DIR=/etc/reconix/brand` and put `logo.svg` there, or copy it into `ui/public/brand/` before building.
 
-Until a logo is present, the brand name (`RECONIX_UI_BRAND_NAME`, default "Interswitch") is shown as text.
+Until a logo is present, the brand name (`RECONIX_UI_BRAND_NAME`, default "DataForge") is shown as text.
 
 ## Developing the console
 ```bash

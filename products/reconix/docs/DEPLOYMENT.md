@@ -128,7 +128,7 @@ All settings use the `RECONIX_` prefix and can come from the environment, a `.en
 | `RECONIX_API_HOST` / `RECONIX_API_PORT` | 0.0.0.0 / 8080 | Bind address |
 | `RECONIX_CORS_ORIGINS` | * | Comma-separated origins for the UI |
 | `RECONIX_SECRET_KEY` | (derived, dev only) | **Required in production.** Fernet key that encrypts saved connection secrets; keep it stable |
-| `RECONIX_UI_BRAND_NAME` / `RECONIX_UI_PRODUCT_NAME` | Interswitch / Reconix | Console header |
+| `RECONIX_UI_BRAND_NAME` / `RECONIX_UI_PRODUCT_NAME` | DataForge / Reconix | Console header |
 | `RECONIX_UI_LOGO_URL` | /brand/logo.svg | Logo shown in the console |
 | `RECONIX_UI_BRAND_DIR` | | Directory served at `/brand/` (mount the logo here) |
 | `RECONIX_UI_DIR` | auto | Built console files (`ui/dist`, or `/opt/reconix/ui` in the image) |
@@ -303,11 +303,11 @@ Edit `deploy/k8s/base/configmap.yaml`:
 
 Set the image tag in `deploy/k8s/base/kustomization.yaml` (`images: newTag`), and the host and TLS secret in `api.yaml` (Ingress).
 
-**Step 5: logo (official Interswitch logo)**
+**Step 5: logo (optional)**
 ```bash
-kubectl -n reconix create configmap reconix-brand --from-file=logo.svg=./interswitch-logo-light.svg
+kubectl -n reconix create configmap reconix-brand --from-file=logo.svg=./dataforge-logo-light.svg
 ```
-It is mounted at `/opt/reconix/brand` and served at `/brand/logo.svg`. Use the light/reversed artwork, because the sidebar is dark navy. To change it later, recreate the ConfigMap and run `kubectl -n reconix rollout restart deploy/reconix-api`.
+The image already contains the DataForge logo. Create this ConfigMap only to override it: it is mounted at `/opt/reconix/brand` and served at `/brand/logo.svg`. Use light/reversed artwork, because the sidebar is dark navy. To change it later, recreate the ConfigMap and run `kubectl -n reconix rollout restart deploy/reconix-api`.
 
 **Step 6: storage, then deploy**
 ```bash

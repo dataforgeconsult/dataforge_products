@@ -56,7 +56,7 @@ def main() -> None:
     cbs.append(dict(cbs[11]))
 
     # scheme settlement contains 30 of the 50 txns missing in CBS
-    scheme = [{"retrieval_ref": r["rrn"], "settle_amount": float(r["amount"]), "settle_date": a.date, "scheme": "VERVE"}
+    scheme = [{"retrieval_ref": r["rrn"], "settle_amount": float(r["amount"]), "settle_date": a.date, "scheme": "CARD_SCHEME"}
               for r in approved[:30]]
 
     with open(out / f"switch_{tag}.csv", "w", newline="") as f:
