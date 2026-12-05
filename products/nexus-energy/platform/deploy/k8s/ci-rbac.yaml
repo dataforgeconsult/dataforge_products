@@ -1,0 +1,24 @@
+# Least-privilege identity for GitHub Actions. Apply once per namespace:
+#   kubectl apply -n nxe-staging -f deploy/k8s/ci-rbac.yaml ; kubectl apply -n nxe -f deploy/k8s/ci-rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: nxe-deployer }
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: nxe-deployer-token, annotations: { kubernetes.io/service-account.name: nxe-deployer } }
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: nxe-deployer }
+rules:
+  - apiGroups: ["", apps, networking.k8s.io, autoscaling, policy, batch]
+    resources: [deployments, replicasets, services, configmaps, secrets, ingresses, horizontalpodautoscalers, poddisruptionbudgets, networkpolicies, pods, pods/log, pods/exec, cronjobs, jobs]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: nxe-deployer }
+subjects: [{ kind: ServiceAccount, name: nxe-deployer }]
+roleRef: { kind: Role, name: nxe-deployer, apiGroup: rbac.authorization.k8s.io }

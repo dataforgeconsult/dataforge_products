@@ -1,0 +1,2 @@
+{ "name": "Nexus Energy inspection app", "short_name": "Nexus Inspect", "start_url": "/field", "scope": "/", "display": "standalone",
+  "background_color": "#ffffff", "theme_color": "#0a4649", "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

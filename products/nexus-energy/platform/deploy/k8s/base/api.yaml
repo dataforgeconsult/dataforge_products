@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: nxe-api }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: nxe-api } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata:
+      labels: { app: nxe-api }
+      annotations:
+        ad.datadoghq.com/api.checks: '{"openmetrics":{"instances":[{"openmetrics_endpoint":"http://%%host%%:8093/metrics","namespace":"nxe","metrics":["nxe_.*"]}]}}'
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      initContainers:
+        - name: init-db
+          image: ghcr.io/dataforgeconsult/nexus-energy
+          args: ["init-db"]
+          envFrom: [{ configMapRef: { name: nxe-config } }, { secretRef: { name: nxe-secrets } }]
+      containers:
+        - name: api
+          image: ghcr.io/dataforgeconsult/nexus-energy
+          args: ["api"]
+          ports: [{ containerPort: 8093, name: http }]
+          envFrom: [{ configMapRef: { name: nxe-config } }, { secretRef: { name: nxe-secrets } }]
+          resources: { requests: { cpu: 250m, memory: 768Mi }, limits: { cpu: "2", memory: 2Gi } }
+          readinessProbe: { httpGet: { path: /ready, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http }, initialDelaySeconds: 20, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: data, mountPath: /data }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: data, emptyDir: {} }]
+      imagePullSecrets: [{ name: regcred }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: nxe-api }
+spec:
+  selector: { app: nxe-api }
+  ports: [{ port: 80, targetPort: http, name: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nxe
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 30m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    cert-manager.io/cluster-issuer: letsencrypt        # remove if you supply your own TLS secret
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [nexus.example.com], secretName: nxe-tls }]
+  rules:
+    - host: nexus.example.com
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: nxe-api, port: { number: 80 } } } }] }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: nxe-api }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: nxe-api }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } } }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: nxe-api }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: nxe-api } }

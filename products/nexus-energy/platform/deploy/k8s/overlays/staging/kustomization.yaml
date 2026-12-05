@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nxe-staging
+resources: [../../base]
+images:
+  - name: ghcr.io/dataforgeconsult/nexus-energy
+    newTag: "1.0.0"                     # replaced by the pipeline with the commit SHA
+patches:
+  - path: config-patch.yaml
+  - target: { kind: Ingress, name: nxe }
+    patch: |-
+      - { op: replace, path: /spec/rules/0/host, value: nxe-staging.dataforgenigeria.com }
+      - { op: replace, path: /spec/tls/0/hosts/0, value: nxe-staging.dataforgenigeria.com }
+      - { op: replace, path: /spec/tls/0/secretName, value: nxe-staging-tls }
+  - target: { kind: HorizontalPodAutoscaler, name: nxe-api }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 1 }
+      - { op: replace, path: /spec/maxReplicas, value: 3 }

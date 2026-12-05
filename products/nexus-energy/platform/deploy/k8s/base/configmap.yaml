@@ -1,0 +1,26 @@
+# Non-secret settings. Secrets (DB URL, secret key, payment and SMTP keys) live in the Secret "nxe-secrets",
+# created by deploy/k8s/scripts/deploy.sh from GitHub environment secrets. Overlays patch the EDIT values.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: nxe-config }
+data:
+  NXE_ENV_NAME: production
+  NXE_BASE_URL: https://nexus.example.com          # EDIT per overlay
+  NXE_COOKIE_SECURE: "true"
+  NXE_BILLING_PROVIDER: manual                          # manual | paystack | stripe
+  NXE_DEFAULT_CURRENCY: USD
+  NXE_TRIAL_DAYS: "14"
+  NXE_SIGNUP_ENABLED: "true"
+  NXE_SUPPORT_EMAIL: info@dataforgenigeria.com
+  NXE_SALES_NOTIFY_EMAIL: info@dataforgenigeria.com
+  NXE_SMTP_HOST: ""                                     # EDIT: e.g. smtp.sendgrid.net
+  NXE_SMTP_PORT: "587"
+  NXE_SMTP_FROM: "Nexus Energy <no-reply@dataforgenigeria.com>"
+  NXE_KAFKA_BOOTSTRAP_SERVERS: ""                       # optional
+  NXE_KAFKA_TOPIC: nexus.energy.events
+  NXE_PUBLIC_RATE_PER_MINUTE: "120"
+  NXE_INGEST_MAX_BATCH: "20000"                       # rows per device request
+  NXE_RATE_LIMIT_PER_MINUTE: "600"
+  NXE_SUPERADMIN_EMAILS: '["admin@dataforgenigeria.com"]'   # EDIT: DataForge staff
+  NXE_LOG_LEVEL: INFO
+  NXE_WEB_CONCURRENCY: "2"

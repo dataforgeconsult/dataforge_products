@@ -1,0 +1,22 @@
+# Scheduler/background worker. Exactly one replica (it also takes a PostgreSQL advisory lock, so extras idle).
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: nxe-worker }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: nxe-worker } }
+  template:
+    metadata: { labels: { app: nxe-worker } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: worker
+          image: ghcr.io/dataforgeconsult/nexus-energy
+          args: ["worker"]
+          envFrom: [{ configMapRef: { name: nxe-config } }, { secretRef: { name: nxe-secrets } }]
+          resources: { requests: { cpu: 250m, memory: 1Gi }, limits: { cpu: "2", memory: 4Gi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes: [{ name: tmp, emptyDir: {} }]
+      imagePullSecrets: [{ name: regcred }]

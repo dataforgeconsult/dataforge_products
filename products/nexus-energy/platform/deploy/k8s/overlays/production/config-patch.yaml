@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: nxe-config }
+data:
+  NXE_ENV_NAME: production
+  NXE_BASE_URL: https://nexus.dataforgenigeria.com                           # EDIT if your domain differs
+  NXE_BILLING_PROVIDER: paystack   # EDIT: manual | paystack | stripe
+  NXE_SMTP_HOST: smtp.sendgrid.net                       # EDIT: your SMTP relay
+  NXE_KAFKA_TOPIC: dataforge.nexus.events.production
