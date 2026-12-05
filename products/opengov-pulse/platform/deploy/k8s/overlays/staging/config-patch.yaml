@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: ogp-config }
+data:
+  OGP_ENV_NAME: staging
+  OGP_BASE_URL: https://ogp-staging.dataforgenigeria.com                           # EDIT if your domain differs
+  OGP_BILLING_PROVIDER: manual   # EDIT: manual | paystack | stripe
+  OGP_SMTP_HOST: smtp.sendgrid.net                       # EDIT: your SMTP relay
+  OGP_KAFKA_TOPIC: dataforge.opengov.events.staging

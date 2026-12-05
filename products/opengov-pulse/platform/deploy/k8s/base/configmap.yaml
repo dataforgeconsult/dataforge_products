@@ -1,0 +1,25 @@
+# Non-secret settings. Secrets (DB URL, secret key, payment/SMTP keys, USSD/SMS callback secrets) live in the Secret "ogp-secrets",
+# created by deploy/k8s/scripts/deploy.sh from GitHub environment secrets. Overlays patch the EDIT values.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: ogp-config }
+data:
+  OGP_ENV_NAME: production
+  OGP_BASE_URL: https://opengov.example.com          # EDIT per overlay
+  OGP_COOKIE_SECURE: "true"
+  OGP_BILLING_PROVIDER: manual                          # manual | paystack | stripe
+  OGP_DEFAULT_CURRENCY: NGN
+  OGP_TRIAL_DAYS: "30"
+  OGP_SIGNUP_ENABLED: "true"
+  OGP_SUPPORT_EMAIL: info@dataforgenigeria.com
+  OGP_SALES_NOTIFY_EMAIL: info@dataforgenigeria.com
+  OGP_SMTP_HOST: ""                                     # EDIT: e.g. smtp.sendgrid.net
+  OGP_SMTP_PORT: "587"
+  OGP_SMTP_FROM: "OpenGov Pulse <no-reply@dataforgenigeria.com>"
+  OGP_KAFKA_BOOTSTRAP_SERVERS: ""                       # optional
+  OGP_KAFKA_TOPIC: opengov.pulse.events
+  OGP_PUBLIC_RATE_PER_MINUTE: "120"
+  OGP_RATE_LIMIT_PER_MINUTE: "600"
+  OGP_SUPERADMIN_EMAILS: '["admin@dataforgenigeria.com"]'   # EDIT: DataForge staff
+  OGP_LOG_LEVEL: INFO
+  OGP_WEB_CONCURRENCY: "2"

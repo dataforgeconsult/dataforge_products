@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ogp-api }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: ogp-api } }
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata:
+      labels: { app: ogp-api }
+      annotations:
+        ad.datadoghq.com/api.checks: '{"openmetrics":{"instances":[{"openmetrics_endpoint":"http://%%host%%:8091/metrics","namespace":"ogp","metrics":["ogp_.*"]}]}}'
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      initContainers:
+        - name: init-db
+          image: ghcr.io/dataforgeconsult/opengov-pulse
+          args: ["init-db"]
+          envFrom: [{ configMapRef: { name: ogp-config } }, { secretRef: { name: ogp-secrets } }]
+      containers:
+        - name: api
+          image: ghcr.io/dataforgeconsult/opengov-pulse
+          args: ["api"]
+          ports: [{ containerPort: 8091, name: http }]
+          envFrom: [{ configMapRef: { name: ogp-config } }, { secretRef: { name: ogp-secrets } }]
+          resources: { requests: { cpu: 250m, memory: 768Mi }, limits: { cpu: "2", memory: 2Gi } }
+          readinessProbe: { httpGet: { path: /ready, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http }, initialDelaySeconds: 20, periodSeconds: 20 }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: data, mountPath: /data }]
+      volumes: [{ name: tmp, emptyDir: {} }, { name: data, emptyDir: {} }]
+      imagePullSecrets: [{ name: regcred }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ogp-api }
+spec:
+  selector: { app: ogp-api }
+  ports: [{ port: 80, targetPort: http, name: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ogp
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 30m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    cert-manager.io/cluster-issuer: letsencrypt        # remove if you supply your own TLS secret
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [opengov.example.com], secretName: ogp-tls }]
+  rules:
+    - host: opengov.example.com
+      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: ogp-api, port: { number: 80 } } } }] }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: ogp-api }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: ogp-api }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } } }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: ogp-api }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: ogp-api } }
