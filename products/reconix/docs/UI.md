@@ -68,3 +68,6 @@ cd ui && npm ci
 RECONIX_API=http://127.0.0.1:8080 npm run dev      # http://localhost:5173, proxies /api to the API
 npm run build                                      # type-check + production build into ui/dist (served by the API)
 ```
+
+## Licence
+**Settings & tools → Licence** shows the installed edition (Evaluation, Essentials, Professional or Enterprise), who it is licensed to, when it expires, each limit with current usage, and which features are included. The sidebar shows the edition under the product name and links here. When a licence is in its grace period, expired or not valid, every page shows a banner. Saving something the edition does not allow (an extra reconciliation, a Kafka source, an Azure connection) shows the reason in the form. See [EDITIONS.md](EDITIONS.md).

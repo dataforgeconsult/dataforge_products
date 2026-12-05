@@ -129,6 +129,7 @@ All settings use the `RECONIX_` prefix and can come from the environment, a `.en
 | `RECONIX_CORS_ORIGINS` | * | Comma-separated origins for the UI |
 | `RECONIX_SECRET_KEY` | (derived, dev only) | **Required in production.** Fernet key that encrypts saved connection secrets; keep it stable |
 | `RECONIX_UI_BRAND_NAME` / `RECONIX_UI_PRODUCT_NAME` | DataForge / Reconix | Console header |
+| `RECONIX_LICENSE` / `RECONIX_LICENSE_FILE` | (none: Evaluation) | Licence token from DataForge, or a file holding it. Sets the edition; see [EDITIONS.md](EDITIONS.md). Set it on the API and every worker |
 | `RECONIX_UI_LOGO_URL` | /brand/logo.svg | Logo shown in the console |
 | `RECONIX_UI_BRAND_DIR` | | Directory served at `/brand/` (mount the logo here) |
 | `RECONIX_UI_DIR` | auto | Built console files (`ui/dist`, or `/opt/reconix/ui` in the image) |
@@ -288,6 +289,7 @@ RECONIX_SECRET_KEY=<fernet key>     # python -c "from cryptography.fernet import
 RECONIX_AI_GATEWAY_API_KEY=<key for this environment>
 RECONIX_SMTP_USERNAME=<smtp user>
 RECONIX_SMTP_PASSWORD=<smtp password>
+RECONIX_LICENSE=<licence token from DataForge>
 ```
 ```bash
 kubectl -n reconix create secret generic reconix-secrets --from-env-file=prod.secrets.env

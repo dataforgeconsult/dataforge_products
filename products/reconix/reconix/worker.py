@@ -126,6 +126,15 @@ class Worker:
         run = repo.get_run(run_id)
         ex = effective_execution(run, self.s)
         if ex.get("launch_mode") == "ssh":
+            from . import licensing
+
+            if not licensing.current().has("ssh_launch"):
+                msg = f"SSH launch is not included in the {licensing.current().name} edition; set the launch mode to python or spark-submit, or upgrade"
+                out.write(f"reconix: {msg}\n".encode())
+                out.close()
+                repo.update_run(run_id, status="FAILED", ended_at=utcnow(), error=msg)
+                log.error("run %s: %s", run_id, msg)
+                return
             try:
                 launcher = SSHLauncher(self.s, ex)
                 target = launcher.pick_host()

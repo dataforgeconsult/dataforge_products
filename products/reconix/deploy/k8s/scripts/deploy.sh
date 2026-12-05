@@ -7,7 +7,7 @@
 # Optional secret management (MANAGE_SECRETS=true): creates/updates the Kubernetes secrets from environment
 # variables so they live only in Bitbucket "secured" deployment variables:
 #   reconix-secrets : RECONIX_DATABASE_URL RECONIX_API_KEYS RECONIX_SECRET_KEY RECONIX_AI_GATEWAY_API_KEY
-#                     [RECONIX_SMTP_USERNAME RECONIX_SMTP_PASSWORD RECONIX_KAFKA_SASL_USERNAME RECONIX_KAFKA_SASL_PASSWORD]
+#                     [RECONIX_SMTP_USERNAME RECONIX_SMTP_PASSWORD RECONIX_KAFKA_SASL_USERNAME RECONIX_KAFKA_SASL_PASSWORD RECONIX_LICENSE]
 #   regcred         : REGISTRY, REGISTRY_USER, REGISTRY_PASSWORD (image pull secret)
 # Use MANAGE_SECRETS=false when secrets come from Vault / External Secrets / Sealed Secrets.
 set -euo pipefail
@@ -28,7 +28,7 @@ if [ "${MANAGE_SECRETS:-true}" = "true" ]; then
   echo ">> secrets"
   args=()
   for v in RECONIX_DATABASE_URL RECONIX_API_KEYS RECONIX_SECRET_KEY RECONIX_AI_GATEWAY_API_KEY RECONIX_SMTP_USERNAME \
-           RECONIX_SMTP_PASSWORD RECONIX_KAFKA_SASL_USERNAME RECONIX_KAFKA_SASL_PASSWORD; do
+           RECONIX_SMTP_PASSWORD RECONIX_KAFKA_SASL_USERNAME RECONIX_KAFKA_SASL_PASSWORD RECONIX_LICENSE; do
     if [ -n "${!v:-}" ]; then args+=("--from-literal=$v=${!v}"); fi
   done
   for v in RECONIX_DATABASE_URL RECONIX_API_KEYS RECONIX_SECRET_KEY; do

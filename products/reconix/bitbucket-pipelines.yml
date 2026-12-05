@@ -15,7 +15,7 @@
 #   SPARK_VERSION       must equal the standalone Spark cluster version, e.g. 3.5.3
 # Deployment variables (Repository settings > Deployments > staging / production), all SECURED:
 #   KUBECONFIG_B64, RECONIX_DATABASE_URL, RECONIX_API_KEYS, RECONIX_SECRET_KEY, RECONIX_AI_GATEWAY_API_KEY,
-#   RECONIX_SMTP_USERNAME, RECONIX_SMTP_PASSWORD, (optional) RECONIX_KAFKA_SASL_USERNAME/PASSWORD, APP_URL (not secured)
+#   RECONIX_SMTP_USERNAME, RECONIX_SMTP_PASSWORD, (optional) RECONIX_KAFKA_SASL_USERNAME/PASSWORD, RECONIX_LICENSE (from DataForge), APP_URL (not secured)
 #
 # Private / on-prem cluster: Bitbucket Cloud cannot reach a private Kubernetes API. Register a Bitbucket
 # self-hosted runner inside the network and uncomment `runs-on` on the deploy steps.

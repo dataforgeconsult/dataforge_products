@@ -366,3 +366,21 @@ Returns a render preview of an unsaved config.
 | `RUN_FAILED` / `RUN_CANCELLED` | Failure | `error`, `failed_stage`, `resumable: true` |
 
 A UI can draw the run flow from `RUN_STARTED.payload.stages` and colour each node from the `STAGE_*` events.
+
+## Licence and editions
+
+### `GET /api/v1/license`
+The installed edition (`evaluation`, `essentials`, `professional`, `enterprise`), its status (`evaluation`, `active`, `grace`, `expired`, `invalid`), customer, licence id, expiry, each limit with current usage, and each feature with whether it is included:
+```json
+{"edition": "essentials", "name": "Essentials", "status": "active", "customer": "Lagoon Bank Plc", "expires_at": "2027-11-30",
+ "limits": {"active_recons": {"label": "active reconciliations", "limit": 10, "used": 3}, "...": {}},
+ "features": {"ai_reports": {"label": "AI run reports", "included": false}, "...": {}}, "read_only": false}
+```
+`GET /api/v1/ui/config` also carries `edition` (`id`, `name`, `status`, `message`) for the console.
+
+**Edition errors.** A request outside the installed edition answers `403`:
+```json
+{"detail": "Essentials allows 10 active reconciliations; this would make 11. ...", "code": "edition_limit",
+ "feature": "active_recons", "edition": "essentials", "edition_name": "Essentials"}
+```
+`code` is one of `edition_limit`, `connector_not_in_edition`, `feature_not_in_edition`, `licence_expired`. See [EDITIONS.md](EDITIONS.md).

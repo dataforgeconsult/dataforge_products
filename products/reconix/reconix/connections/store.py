@@ -94,6 +94,9 @@ def create(name: str, conn_type: str, values: dict[str, Any], description: Optio
            tags: Optional[list[str]] = None, created_by: Optional[str] = None) -> dict[str, Any]:
     if not NAME_RE.match(name or ""):
         raise ConnectionError_("name must start with a letter: letters, digits, '_' or '-' (2-128 chars)")
+    from .. import licensing
+
+    licensing.check_connection(conn_type)
     cfg, sec = _split(conn_type, values)
     errs = validate_required(conn_type, {**cfg, **sec})
     if errs:

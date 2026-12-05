@@ -49,6 +49,7 @@ const q = (o: Record<string, any>) => {
 export const api = {
   // ops
   uiConfig: () => req("GET", "/api/v1/ui/config"),
+  license: () => req("GET", "/api/v1/license"),
   health: () => req("GET", "/health"),
   ready: () => req("GET", "/ready"),
   // recons

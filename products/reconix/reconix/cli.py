@@ -47,6 +47,35 @@ def _setup_logging() -> None:
     logging.getLogger("kafka").setLevel(logging.WARNING)
 
 
+def _license(a: argparse.Namespace) -> int:
+    from datetime import date
+    from pathlib import Path
+
+    from . import licensing
+
+    if a.action == "show":
+        print(json.dumps(licensing.summary(licensing.load_license()), indent=2))
+        return 0
+    if a.action == "verify":
+        tok = a.token_or_file
+        if len(tok) < 255 and Path(tok).is_file():
+            tok = Path(tok).read_text().strip()
+        try:
+            print(json.dumps(licensing.verify(tok), indent=2))
+        except ValueError as e:
+            print(f"invalid: {e}")
+            return 1
+        return 0
+    limits = {}
+    for item in a.limit or []:
+        k, _, v = item.partition("=")
+        limits[k.strip()] = None if v.strip().lower() in ("none", "unlimited") else int(v)
+    token = licensing.issue(Path(a.key).read_bytes(), a.customer, a.edition, date.fromisoformat(a.expires),
+                            a.licence_id, limits, a.feature or [], a.notes)
+    print(token)
+    return 0
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="reconix")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -79,7 +108,23 @@ def main(argv: Optional[list[str]] = None) -> int:
     sub.add_parser("version")
     sk = sub.add_parser("ssh-check", help="test SSH launch mode against the configured hosts")
     sk.add_argument("--hosts"); sk.add_argument("--user")
+    lc = sub.add_parser("license", help="show the installed licence, or issue one (DataForge only)")
+    lcs = lc.add_subparsers(dest="action", required=True)
+    lcs.add_parser("show")
+    li = lcs.add_parser("issue", help="sign a licence token with DataForge's private key")
+    li.add_argument("--key", required=True, help="path to the Ed25519 private key (PEM)")
+    li.add_argument("--customer", required=True)
+    li.add_argument("--edition", required=True, choices=["essentials", "professional", "enterprise"])
+    li.add_argument("--expires", required=True, help="YYYY-MM-DD")
+    li.add_argument("--id", dest="licence_id")
+    li.add_argument("--limit", action="append", help="override, e.g. active_recons=20 (use 'none' for unlimited)")
+    li.add_argument("--feature", action="append", help="add a feature, e.g. ai_drafts")
+    li.add_argument("--notes")
+    lv = lcs.add_parser("verify", help="check a licence token or file without installing it")
+    lv.add_argument("token_or_file")
     a = ap.parse_args(argv)
+    if a.cmd == "license":
+        return _license(a)
     if a.cmd == "version":  # used by `ssh-check` on remote hosts; no DB / logging needed
         from .remote import local_versions
 

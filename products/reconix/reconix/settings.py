@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     api_port: int = 8080
     cors_origins: str = "*"
 
+    # ---- licence (edition) ----
+    license: str = ""  # licence token issued by DataForge; empty = Evaluation edition
+    license_file: str = ""  # or a file holding the token (e.g. a mounted Secret)
+
     # ---- connection secrets (Fernet key: python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())")
     secret_key: str = ""  # REQUIRED in production; dev falls back to a key derived from the DB url (with a warning)
     discovery_timeout_seconds: int = 20

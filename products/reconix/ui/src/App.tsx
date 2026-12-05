@@ -35,6 +35,7 @@ function Shell({ children, cfg }: { children: React.ReactNode; cfg: any }) {
           <Logo cfg={cfg} />
           <div className="product">{cfg.product_name || "Reconix"}</div>
           <div className="env">Reconciliation platform{cfg.env ? ` · ${cfg.env}` : ""}</div>
+          {cfg.edition && <NavLink to="/settings#licence" className="edition">{cfg.edition.name} edition</NavLink>}
         </div>
         <nav className="nav" aria-label="Main">
           <L to="/" end label="Overview" />
@@ -53,7 +54,11 @@ function Shell({ children, cfg }: { children: React.ReactNode; cfg: any }) {
           <div style={{ marginTop: 6 }}>v{cfg.version}</div>
         </div>
       </aside>
-      <main className="main" key={loc.pathname.split("/")[1]}>{children}</main>
+      <main className="main" key={loc.pathname.split("/")[1]}>
+        {cfg.edition && ["grace", "expired", "invalid"].includes(cfg.edition.status) && cfg.edition.message &&
+          <div className={`notice ${cfg.edition.status === "grace" ? "warn" : "bad"} licence-banner`} role="status">{cfg.edition.message}</div>}
+        {children}
+      </main>
     </div>
   );
 }

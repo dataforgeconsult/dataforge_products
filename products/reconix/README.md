@@ -2,6 +2,8 @@
 
 Reconix runs data reconciliations that you describe in configuration. A reconciliation can have several **legs**. Each leg can match **forward, backward or both ways**, on **several columns joined with AND/OR logic**, and can use a **temp view** created earlier in the same run. All data processing happens on a **standalone Spark cluster**. Every run can **resume** from the point where it failed, emits a **summary and metrics**, sends **email**, and publishes **Kafka events** for the UI. An **AI layer** (through `mfm.ai-gateway.com`) writes run reports, turns an FRD/PRD into a draft configuration for review, and reports on recon history.
 
+Reconix comes in three editions, **Essentials**, **Professional** and **Enterprise**, carried by a licence that DataForge signs and the platform checks offline; without a licence it runs as a small-scale **Evaluation**. See [docs/EDITIONS.md](docs/EDITIONS.md).
+
 Reconix deploys to **Kubernetes**, to **on-prem servers** or to **cloud** (AWS / Azure / GCP) using one image or package. That image includes a **web console**, where reconciliations are onboarded through a guided form. The form's dropdowns list the real databases, schemas, tables, buckets, files and columns as soon as a connection is chosen.
 
 ![Reconix console](docs/images/02_overview.jpg)
@@ -48,6 +50,7 @@ Reconix deploys to **Kubernetes**, to **on-prem servers** or to **cloud** (AWS /
 | Fast processing | Partitioned JDBC reads, co-partitioned joins (`partitions`), broadcast, `persist` storage levels, AQE with skew-join handling, Kryo, a single join pass and a single aggregation per leg, checkpoint-based lineage truncation | [ARCHITECTURE.md §6](docs/ARCHITECTURE.md#6-performance-design) |
 | **SSH into the Spark master for every job** | `RECONIX_SPARK_LAUNCH_MODE=ssh` (or per recon `execution.launch_mode: ssh`). Every run, manual or scheduled, SSHes into the master or edge node and starts the Spark driver there. Supports key auth, pinned host keys, bastion/ProxyJump, failover across several masters, attached or detached runs, remote cancel, and `reconix ssh-check` | `remote.py`, [DEPLOYMENT.md §7.7](docs/DEPLOYMENT.md#77-ssh-launch-mode-remote-into-the-spark-master) |
 | **Scheduling configured recons** | Cron schedules (5-field) with IANA time zones and DST handling, holiday `skip_dates`, `overlap` (skip/queue), `catchup`, start/end windows, pinned config version, run-now. Each schedule fires exactly once even with many workers | `scheduler.py`, [API.md §3](docs/API.md#3-schedules) |
+| **Editions (Essentials, Professional, Enterprise)** | Signed licence checked offline; limits on active recons, legs, schedules and runs at once, connector and feature gates, expiry with grace period, licence panel in the console | `licensing.py`, [EDITIONS.md](docs/EDITIONS.md) |
 | AI run reports, FRD to config with review, historical reports and alerts | `ai/` modules, the `/api/v1/ai/*` endpoints and an OpenAI-compatible gateway client with model fallback | [AI.md](docs/AI.md) |
 
 ---
@@ -279,6 +282,7 @@ reconix/
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, run lifecycle, stages and resume, data model, Kafka events, performance design, security |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Prerequisites, versions, libraries and JDBC jars, env reference, Docker, Kubernetes, on-prem, AWS/Azure/GCP, operations runbook, troubleshooting |
 | [docs/AI.md](docs/AI.md) | AI gateway contract, run reports, FRD-to-config review workflow, insights, privacy |
+| [docs/EDITIONS.md](docs/EDITIONS.md) | Essentials, Professional and Enterprise: limits, features, licence install, expiry, issuing licences |
 
 ---
 

@@ -10,6 +10,37 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="session")
+def test_signing_key():
+    """A throwaway Ed25519 key that stands in for DataForge's licence key during tests."""
+    import base64
+
+    from cryptography.hazmat.primitives import serialization as S
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    k = Ed25519PrivateKey.generate()
+    pem = k.private_bytes(S.Encoding.PEM, S.PrivateFormat.PKCS8, S.NoEncryption())
+    pub = base64.b64encode(k.public_key().public_bytes(S.Encoding.Raw, S.PublicFormat.Raw)).decode()
+    return pem, pub
+
+
+@pytest.fixture(scope="session", autouse=True)
+def enterprise_licence(test_signing_key):
+    """Most tests exercise features, not tiers: run them under an Enterprise licence signed by the test key."""
+    from datetime import date
+
+    from reconix import licensing
+
+    pem, pub = test_signing_key
+    licensing.PUBLIC_KEY_B64 = pub
+    os.environ["RECONIX_LICENSE"] = licensing.issue(pem, "Test suite", "enterprise", date(2099, 1, 1))
+    from reconix.settings import reset_settings_cache
+
+    reset_settings_cache()
+    licensing.reset_cache()
+    yield
+
+
+@pytest.fixture(scope="session")
 def workdir(tmp_path_factory):
     d = tmp_path_factory.mktemp("reconix")
     os.environ.update({

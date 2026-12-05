@@ -32,7 +32,11 @@ class EventPublisher:
         self.s = settings or get_settings()
         self.persist = persist
         self._producer = None
-        if self.s.kafka_enabled:
+        from .. import licensing
+
+        if self.s.kafka_enabled and not licensing.current().has("kafka_events"):
+            log.warning("Kafka events are not included in the %s edition; events go to the database only", licensing.current().name)
+        elif self.s.kafka_enabled:
             try:
                 from kafka import KafkaProducer
 

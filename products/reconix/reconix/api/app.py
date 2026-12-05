@@ -3,16 +3,17 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Gauge, generate_latest
 from sqlalchemy import text
 
-from .. import __version__
+from .. import __version__, licensing
 from ..settings import get_settings
 from ..store import repository as repo
 from ..store.db import get_engine, init_db
+from .deps import require_api_key
 from .routers import ai, connections, recons, runs, schedules, tools
 
 log = logging.getLogger(__name__)
@@ -33,6 +34,27 @@ for r in (recons.router, runs.router, schedules.router, connections.router, ai.r
 @app.on_event("startup")
 def _startup() -> None:
     init_db()
+    licensing.current()  # verify the licence once at start-up and log its status
+
+
+@app.exception_handler(licensing.LicenseError)
+def _licence_error(_request, exc: licensing.LicenseError):
+    lic = licensing.current()
+    return JSONResponse(status_code=403, content={"detail": str(exc), "code": exc.code, "feature": exc.feature,
+                                                  "edition": lic.edition, "edition_name": lic.name})
+
+
+@app.get("/api/v1/license", tags=["ops"])
+def license_info(_: str = Depends(require_api_key)):
+    """Installed edition, its limits with current usage, included features and licence status."""
+    from .. import scheduler
+
+    active = repo.list_recons(active_only=True)
+    legs = [len(repo.get_config(r["recon_id"])[0].legs) for r in active]
+    usage = {"active_recons": len(active), "legs_per_recon": max(legs) if legs else 0,
+             "schedules": len(scheduler.list_schedules(enabled=True)),
+             "concurrent_runs": repo.run_status_counts().get("RUNNING", 0)}
+    return licensing.summary(usage=usage)
 
 
 @app.get("/health", tags=["ops"])
@@ -76,7 +98,9 @@ def ui_config():
     """Public branding/config for the console (no auth: needed by the login screen)."""
     s = get_settings()
     return {"brand_name": s.ui_brand_name, "product_name": s.ui_product_name, "logo_url": s.ui_logo_url,
-            "version": __version__, "auth_required": bool(s.api_key_list), "env": s.env_name}
+            "version": __version__, "auth_required": bool(s.api_key_list), "env": s.env_name,
+            "edition": {"id": licensing.current().edition, "name": licensing.current().name,
+                        "status": licensing.current().status, "message": licensing.current().message}}
 
 
 @app.get("/{full_path:path}", include_in_schema=False)

@@ -47,6 +47,10 @@ class DiscoverIn(BaseModel):
 
 
 def _err(e: Exception) -> HTTPException:
+    from ... import licensing
+
+    if isinstance(e, licensing.LicenseError):
+        raise e  # answered as 403 by the app's licence handler
     if isinstance(e, NotFound):
         return HTTPException(404, str(e))
     if isinstance(e, (store.ConnectionError_, ValueError, drivers.DiscoveryError)):

@@ -19,7 +19,11 @@ class NotFound(LookupError):
 # ------------------------------------------------------------------ recons
 def save_recon(cfg: ReconConfig, created_by: Optional[str] = None, comment: Optional[str] = None,
                source: str = "manual") -> dict[str, Any]:
+    from .. import licensing
+
     with session_scope() as s:
+        others = s.scalar(select(func.count()).select_from(Recon).where(Recon.active.is_(True), Recon.recon_id != cfg.recon_id))
+        licensing.check_recon(cfg, active_after_save=(others or 0) + 1)
         rec = s.get(Recon, cfg.recon_id)
         if rec is None:
             rec = Recon(recon_id=cfg.recon_id, name=cfg.name, current_version=0)
@@ -55,6 +59,12 @@ def set_recon_active(recon_id: str, active: bool) -> None:
         rec = s.get(Recon, recon_id)
         if rec is None:
             raise NotFound(recon_id)
+        if active and not rec.active:
+            from .. import licensing
+
+            licensing.require_writable()
+            n = s.scalar(select(func.count()).select_from(Recon).where(Recon.active.is_(True))) or 0
+            licensing._over(licensing.current(), "active_recons", n + 1)
         rec.active = active
 
 
@@ -151,7 +161,12 @@ def request_cancel(run_id: str) -> dict[str, Any]:
 
 def claim_next_run(worker: str) -> Optional[str]:
     """Atomically move one QUEUED run to RUNNING for this worker (works on Postgres & SQLite)."""
+    from .. import licensing
+
     with session_scope() as s:
+        running = s.scalar(select(func.count()).select_from(Run).where(Run.status.in_(["RUNNING", "CANCEL_REQUESTED"]))) or 0
+        if not licensing.run_slots_free(running):
+            return None  # edition limit on runs at once: the run stays QUEUED until a slot frees
         candidates = s.scalars(select(Run.run_id).where(Run.status == "QUEUED").order_by(Run.created_at).limit(5)).all()
         for rid in candidates:
             res = s.execute(update(Run).where(Run.run_id == rid, Run.status == "QUEUED")

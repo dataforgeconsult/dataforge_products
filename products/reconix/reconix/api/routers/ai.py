@@ -12,6 +12,7 @@ from ...ai.gateway import AIGateway, AIGatewayError
 from ...ai.insights import history_stats, recon_insights
 from ...ai.reports import generate_run_report
 from ...store import repository as repo
+from ... import licensing
 from ..deps import require_api_key
 
 router = APIRouter(prefix="/api/v1/ai", tags=["ai"])
@@ -35,6 +36,7 @@ def models(_: str = Depends(require_api_key)):
 
 @router.post("/runs/{run_id}/report")
 async def create_run_report(run_id: str, model: Optional[str] = None, _: str = Depends(require_api_key)):
+    licensing.require_feature("ai_reports")
     try:
         return await run_in_threadpool(generate_run_report, run_id, model)
     except repo.NotFound as e:
@@ -55,6 +57,12 @@ def get_run_report(run_id: str, _: str = Depends(require_api_key)):
 async def insights(recon_id: str, days: int = 30, model: Optional[str] = None, narrative: bool = True,
                    _: str = Depends(require_api_key)):
     """Historical statistics, anomalies, recurring issues and alerts + AI narrative."""
+    if not licensing.current().has("ai_insights"):
+        try:
+            return {"stats": history_stats(recon_id, days), "narrative": None,
+                    "error": f"AI insights are not included in the {licensing.current().name} edition"}
+        except repo.NotFound as e:
+            raise HTTPException(404, str(e))
     try:
         return await run_in_threadpool(recon_insights, recon_id, days, model, narrative)
     except repo.NotFound as e:
@@ -67,6 +75,7 @@ async def insights(recon_id: str, days: int = 30, model: Optional[str] = None, n
 async def create_draft(file: UploadFile = File(..., description="FRD/PRD: pdf, docx, md, txt, xlsx"),
                        model: Optional[str] = Form(None), hint: Optional[str] = Form(None),
                        recon_id: Optional[str] = Form(None), user: str = Depends(require_api_key)):
+    licensing.require_feature("ai_drafts")
     data = await file.read()
     if len(data) > MAX_UPLOAD:
         raise HTTPException(413, "document too large (25 MB max)")
@@ -118,6 +127,8 @@ def approve(draft_id: str, body: Review = Body(default=Review()), user: str = De
         return config_gen.approve_draft(draft_id, user, body.comment)
     except repo.NotFound:
         raise HTTPException(404, "draft not found")
+    except licensing.LicenseError:
+        raise
     except Exception as e:
         raise HTTPException(422, f"draft cannot be approved: {e}")
 

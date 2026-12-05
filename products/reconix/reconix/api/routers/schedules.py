@@ -43,6 +43,10 @@ class ScheduleUpdate(BaseModel):
 
 
 def _err(e: Exception) -> HTTPException:
+    from ... import licensing
+
+    if isinstance(e, licensing.LicenseError):
+        raise e  # answered as 403 by the app's licence handler
     if isinstance(e, repo.NotFound):
         return HTTPException(404, str(e))
     return HTTPException(422, str(e))

@@ -18,7 +18,7 @@ from typing import Any, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from croniter import croniter
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
 from .settings import Settings, get_settings
 from .store import repository as repo
@@ -79,6 +79,11 @@ def _view(d: dict[str, Any]) -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------ CRUD
+def _enabled_count() -> int:
+    with session_scope() as s:
+        return s.scalar(select(func.count()).select_from(Schedule).where(Schedule.enabled.is_(True))) or 0
+
+
 def create_schedule(recon_id: str, cron: str, tz: Optional[str] = None, name: Optional[str] = None,
                     params: Optional[dict] = None, version: Optional[int] = None, enabled: bool = True,
                     overlap: str = "skip", catchup: bool = False, skip_dates: Optional[list[str]] = None,
@@ -91,6 +96,11 @@ def create_schedule(recon_id: str, cron: str, tz: Optional[str] = None, name: Op
     validate_cron(cron, tz)
     if overlap not in ("skip", "queue"):
         raise ScheduleError("overlap must be 'skip' or 'queue'")
+    from . import licensing
+
+    licensing.require_writable()
+    if enabled:
+        licensing.check_schedules(_enabled_count() + 1)
     with session_scope() as s:
         sch = Schedule(schedule_id=new_id("sch_"), recon_id=recon_id, name=name or f"{recon_id} @ {cron}",
                        cron=cron, timezone=tz, params=params or {}, version=version, enabled=enabled,
@@ -132,6 +142,12 @@ def update_schedule(schedule_id: str, **fields: Any) -> dict[str, Any]:
         sch = s.get(Schedule, schedule_id)
         if sch is None:
             raise repo.NotFound(f"schedule '{schedule_id}' not found")
+        from . import licensing
+
+        if fields != {"enabled": False}:  # switching a schedule off is always allowed
+            licensing.require_writable()
+        if fields.get("enabled") and not sch.enabled:
+            licensing.check_schedules(_enabled_count() + 1)
         for k, v in fields.items():
             setattr(sch, k, v)
         validate_cron(sch.cron, sch.timezone)

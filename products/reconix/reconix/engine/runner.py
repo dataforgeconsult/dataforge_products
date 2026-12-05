@@ -299,7 +299,10 @@ class ReconRunner:
 
         n = self.cfg.notifications
         ai_text = None
-        if self.s.ai_enabled and self.s.ai_auto_run_report and self.s.ai_gateway_api_key:
+        from .. import licensing
+
+        if (self.s.ai_enabled and self.s.ai_auto_run_report and self.s.ai_gateway_api_key
+                and licensing.current().has("ai_reports")):
             try:
                 from ..ai.reports import generate_run_report
 
