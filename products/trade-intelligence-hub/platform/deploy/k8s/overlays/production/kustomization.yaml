@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tih
+resources: [../../base]
+images:
+  - name: ghcr.io/dataforgeconsult/trade-intelligence-hub
+    newTag: "1.0.0"                     # replaced by the pipeline with the commit SHA
+patches:
+  - path: config-patch.yaml
+  - target: { kind: Ingress, name: tih }
+    patch: |-
+      - { op: replace, path: /spec/rules/0/host, value: tradehub.dataforgenigeria.com }
+      - { op: replace, path: /spec/tls/0/hosts/0, value: tradehub.dataforgenigeria.com }
+      - { op: replace, path: /spec/tls/0/secretName, value: tih-production-tls }
+  - target: { kind: HorizontalPodAutoscaler, name: tih-api }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 2 }
+      - { op: replace, path: /spec/maxReplicas, value: 8 }

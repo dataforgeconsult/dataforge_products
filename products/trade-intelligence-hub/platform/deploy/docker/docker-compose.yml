@@ -1,0 +1,24 @@
+# Local full stack: PostgreSQL + API/web + worker (+ optional Kafka).  docker compose -f deploy/docker/docker-compose.yml up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: tih, POSTGRES_USER: tih, POSTGRES_PASSWORD: tih }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tih"], interval: 5s, retries: 20 }
+  api:
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
+    command: ["api", "--workers", "2"]
+    environment: &env
+      TIH_ENV_NAME: dev
+      TIH_DATABASE_URL: postgresql+psycopg2://tih:tih@db:5432/tih
+      TIH_SECRET_KEY: change-me-local-only-0123456789abcdef
+      TIH_BASE_URL: http://localhost:8092
+      TIH_SUPERADMIN_EMAILS: '["admin@dataforge.local"]'
+    ports: ["8092:8092"]
+    depends_on: { db: { condition: service_healthy } }
+  worker:
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
+    command: ["worker"]
+    environment: *env
+    depends_on: { db: { condition: service_healthy } }
+volumes: { pgdata: {} }

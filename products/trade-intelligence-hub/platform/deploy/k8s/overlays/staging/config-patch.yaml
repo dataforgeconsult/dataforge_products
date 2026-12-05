@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: tih-config }
+data:
+  TIH_ENV_NAME: staging
+  TIH_BASE_URL: https://tih-staging.dataforgenigeria.com                           # EDIT if your domain differs
+  TIH_BILLING_PROVIDER: manual   # EDIT: manual | paystack | stripe
+  TIH_SMTP_HOST: smtp.sendgrid.net                       # EDIT: your SMTP relay
+  TIH_KAFKA_TOPIC: dataforge.tradehub.events.staging

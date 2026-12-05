@@ -1,0 +1,25 @@
+# Non-secret settings. Secrets (DB URL, secret key, payment and SMTP keys) live in the Secret "tih-secrets",
+# created by deploy/k8s/scripts/deploy.sh from GitHub environment secrets. Overlays patch the EDIT values.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: tih-config }
+data:
+  TIH_ENV_NAME: production
+  TIH_BASE_URL: https://tradehub.example.com          # EDIT per overlay
+  TIH_COOKIE_SECURE: "true"
+  TIH_BILLING_PROVIDER: manual                          # manual | paystack | stripe
+  TIH_DEFAULT_CURRENCY: NGN
+  TIH_TRIAL_DAYS: "14"
+  TIH_SIGNUP_ENABLED: "true"
+  TIH_SUPPORT_EMAIL: info@dataforgenigeria.com
+  TIH_SALES_NOTIFY_EMAIL: info@dataforgenigeria.com
+  TIH_SMTP_HOST: ""                                     # EDIT: e.g. smtp.sendgrid.net
+  TIH_SMTP_PORT: "587"
+  TIH_SMTP_FROM: "Trade Intelligence Hub <no-reply@dataforgenigeria.com>"
+  TIH_KAFKA_BOOTSTRAP_SERVERS: ""                       # optional
+  TIH_KAFKA_TOPIC: trade.hub.events
+  TIH_PUBLIC_RATE_PER_MINUTE: "120"
+  TIH_RATE_LIMIT_PER_MINUTE: "600"
+  TIH_SUPERADMIN_EMAILS: '["admin@dataforgenigeria.com"]'   # EDIT: DataForge staff
+  TIH_LOG_LEVEL: INFO
+  TIH_WEB_CONCURRENCY: "2"

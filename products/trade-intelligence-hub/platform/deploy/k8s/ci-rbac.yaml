@@ -1,0 +1,24 @@
+# Least-privilege identity for GitHub Actions. Apply once per namespace:
+#   kubectl apply -n tih-staging -f deploy/k8s/ci-rbac.yaml ; kubectl apply -n tih -f deploy/k8s/ci-rbac.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: tih-deployer }
+---
+apiVersion: v1
+kind: Secret
+metadata: { name: tih-deployer-token, annotations: { kubernetes.io/service-account.name: tih-deployer } }
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: tih-deployer }
+rules:
+  - apiGroups: ["", apps, networking.k8s.io, autoscaling, policy, batch]
+    resources: [deployments, replicasets, services, configmaps, secrets, ingresses, horizontalpodautoscalers, poddisruptionbudgets, networkpolicies, pods, pods/log, pods/exec, cronjobs, jobs]
+    verbs: [get, list, watch, create, update, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: tih-deployer }
+subjects: [{ kind: ServiceAccount, name: tih-deployer }]
+roleRef: { kind: Role, name: tih-deployer, apiGroup: rbac.authorization.k8s.io }
