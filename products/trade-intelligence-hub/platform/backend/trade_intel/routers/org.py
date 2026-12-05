@@ -304,15 +304,15 @@ class NewOrgIn(BaseModel):
 
 @router.post("/new")
 def new_org(body: NewOrgIn, c: Ctx = Depends(current)):
-    """Create an additional workspace (e.g. a subsidiary). Starts on a Starter trial."""
+    """Create an additional workspace (e.g. a subsidiary). Starts on a Field trial."""
     from .auth import _slug
 
     st = get_settings()
     with session_scope() as s:
-        o = Org(name=body.name.strip(), slug=_slug(body.name, s), plan="pilot", modules=["executive", "education"], status="trialing",
+        o = Org(name=body.name.strip(), slug=_slug(body.name, s), plan="field", modules=list(plan("field")["fixed_modules"]), status="trialing",
                 trial_ends_at=utcnow() + timedelta(days=st.trial_days), onboarding={"profile": True})
         s.add(o)
         s.flush()
         s.add(Membership(org_id=o.id, user_id=c.user_id, role="owner"))
-        audit(s, o.id, c.email, "org.created", o.slug, {"plan": "pilot"})
+        audit(s, o.id, c.email, "org.created", o.slug, {"plan": "field"})
         return {"id": o.id}

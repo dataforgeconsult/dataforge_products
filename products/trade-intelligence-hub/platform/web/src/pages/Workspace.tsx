@@ -125,7 +125,7 @@ export function ApiKeys() {
   const [created, setCreated] = useState<string>("");
   return (
     <div className="stack">
-      <PageHead title="API keys" sub={<>Connect government ERPs, IFMIS and e-procurement systems. Send the key as <code>X-API-Key</code>. Full reference at <a href="/api/docs" target="_blank">/api/docs</a>.</>} />
+      <PageHead title="API keys" sub={<>Connect ERPs (SAP, Oracle, Dynamics), DMS and BI tools. Send the key as <code>X-API-Key</code>. Full reference at <a href="/api/docs" target="_blank">/api/docs</a>.</>} />
       <Panel title="Create a key">
         <form onSubmit={async (e) => {
           e.preventDefault();
@@ -133,7 +133,7 @@ export function ApiKeys() {
           if (r) { setCreated(r.key); setName(""); reload(); }
         }}>
           <div className="grid2">
-            <Field label="Name" hint="Where it's used, e.g. 'IFMIS nightly export'"><input required value={name} onChange={(e) => setName(e.target.value)} /></Field>
+            <Field label="Name" hint="Where it's used, e.g. 'SAP nightly export'"><input required value={name} onChange={(e) => setName(e.target.value)} /></Field>
             <Field label="Access">
               <select value={scopes.join(",")} onChange={(e) => setScopes(e.target.value.split(","))}>
                 <option value="*">All modules, read and write</option>
@@ -199,7 +199,7 @@ export function Billing() {
               <ul style={{ margin: "14px 0 18px" }}>{p.features.slice(0, 4).map((f) => <li key={f}>{f}</li>)}</ul>
               {p.self_serve ? <button className={`btn ${p.id === data.plan ? "ghost" : "primary"}`}
                 onClick={() => setPick({ plan: p.id, modules: p.module_slots === 0 ? [] : (p.id === data.plan ? data.modules : data.modules).filter((m: string) => p.module_choices.includes(m)).slice(0, p.module_slots), interval: "month" })}>
-                {p.id === data.plan ? (data.status === "active" ? (p.module_slots ? "Change sector" : "Current plan") : "Pay for this plan") : `Switch to ${p.name}`}</button>
+                {p.id === data.plan ? (data.status === "active" ? (p.module_slots ? "Change modules" : "Current plan") : "Pay for this plan") : `Switch to ${p.name}`}</button>
                 : <Link className="btn ghost" to="/contact">Talk to sales</Link>}
             </div>
           ))}
@@ -231,7 +231,7 @@ function CheckoutModal({ pick, setPick, cat, currency, busy, onDone, current }: 
   };
   async function go() {
     if (same) {
-      await run(() => api.post("/api/org/billing/modules", { modules: pick.modules }), "Sector updated");
+      await run(() => api.post("/api/org/billing/modules", { modules: pick.modules }), "Modules updated");
       return onDone();
     }
     const r: any = await run(() => api.post("/api/org/billing/checkout", pick));
@@ -240,7 +240,7 @@ function CheckoutModal({ pick, setPick, cat, currency, busy, onDone, current }: 
     else onDone();
   }
   return (
-    <Modal title={same ? "Change sector" : `${p.name} plan`} onClose={() => setPick(null)}
+    <Modal title={same ? "Change modules" : `${p.name} plan`} onClose={() => setPick(null)}
       footer={<><button className="btn ghost" onClick={() => setPick(null)}>Cancel</button>
         <button className="btn primary" disabled={busy || pick.modules.length !== p.module_slots} onClick={go}>
           {same ? "Save" : `Continue: ${fullMoney(p.price![pick.interval as "month" | "year"], currency, true)} / ${pick.interval}`}</button></>}>
@@ -248,7 +248,7 @@ function CheckoutModal({ pick, setPick, cat, currency, busy, onDone, current }: 
         <button aria-pressed={pick.interval === "month"} onClick={() => setPick({ ...pick, interval: "month" })}>Monthly</button>
         <button aria-pressed={pick.interval === "year"} onClick={() => setPick({ ...pick, interval: "year" })}>Yearly</button>
       </div>}
-      <p className="muted">{p.module_slots === 0 ? "Every module below is included." : "Choose the sector for your pilot. Budget and procurement is always included."}</p>
+      <p className="muted">{p.module_slots === 0 ? "Every module below is included." : "Choose your modules."}</p>
       {cat.modules.filter((m: any) => p.module_choices.includes(m.id)).map((m: any) => p.module_slots === 0 ? <div key={m.id} className="choice on"><div><b>{m.name}</b></div></div> : (
         <label key={m.id} className={`choice ${pick.modules.includes(m.id) ? "on" : ""}`}>
           <input type={p.module_slots === 1 ? "radio" : "checkbox"} checked={pick.modules.includes(m.id)} onChange={() => toggle(m.id)} />
