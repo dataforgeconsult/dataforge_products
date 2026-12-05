@@ -1,0 +1,17 @@
+# EDIT every value marked EDIT for the staging environment. Secrets are NOT here (see bitbucket deployment variables).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reconix-config
+data:
+  RECONIX_ENV_NAME: staging
+  RECONIX_UI_BASE_URL: https://reconix-staging.example.com          # EDIT
+  RECONIX_SPARK_MASTER_URL: spark://spark-master-stg.bank.local:7077  # EDIT
+  RECONIX_CHECKPOINT_DIR: /data/reconix/checkpoints                  # EDIT (or s3a://bucket/reconix-stg/checkpoints)
+  RECONIX_SPARK_EXECUTOR_MEMORY: 4g
+  RECONIX_SPARK_CORES_MAX: "16"
+  RECONIX_KAFKA_BOOTSTRAP_SERVERS: kafka-stg.bank.local:9092          # EDIT
+  RECONIX_KAFKA_TOPIC: reconix.run.events.staging
+  RECONIX_SMTP_HOST: smtp.bank.local                                 # EDIT
+  RECONIX_SMTP_FROM: reconix-staging@interswitchgroup.com            # EDIT
+  RECONIX_WORKER_CONCURRENCY: "1"

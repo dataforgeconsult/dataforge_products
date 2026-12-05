@@ -1,0 +1,178 @@
+# Production-style example: databases, Kafka, MongoDB and S3 sources; JDBC/Kafka/S3 sinks; 3 legs.
+recon_id: wallet_gl_recon
+name: Wallet ledger vs GL vs Payment Gateway
+owner: finance-recon@bank.com
+tags: [wallet, gl, gateway]
+
+parameters:
+  # T-1 of the schedule fire time for scheduled runs, else T-1 of today (override with -p run_date=...)
+  run_date: "{{ (scheduled_at or today()) | date_add(-1) }}"
+  products: "WALLET,TRANSFER"
+
+variables:
+  business_date: { value: "{{ run_date }}", type: date }
+  d_iso: "{{ business_date | date_format('yyyy-MM-dd') }}"
+  d_ora: "{{ business_date | date_format('dd-MMM-yyyy') | upper }}"          # 05-NOV-2026
+  d_next: "{{ business_date | date_add(1) | date_format('yyyy-MM-dd') }}"
+  gl_batch: "{{ concat('GL', business_date | date_format('yyyyMMdd'), '_', 'NG01') }}"
+  product_in: "{{ products | sql_in }}"
+
+datasets:
+  # Oracle core banking GL - filter pushed down, parallel read on a numeric column with auto bounds
+  - name: gl
+    connector: jdbc
+    options:
+      url: "{{ secret('CORE_DB_URL') }}"
+      driver: oracle.jdbc.OracleDriver
+      user: "{{ secret('CORE_DB_USER') }}"
+      password: "{{ secret('CORE_DB_PASSWORD') }}"
+      fetchsize: 20000
+      sessionInitStatement: "ALTER SESSION SET NLS_DATE_FORMAT = 'DD-MON-YYYY'"
+    query: >
+      SELECT gl_seq, trn_ref_no, external_ref, ac_no, lcy_amount, drcr_ind, trn_dt, batch_no
+      FROM gltb_txn
+      WHERE trn_dt = TO_DATE('{{ d_ora }}', 'DD-MON-YYYY') AND batch_no LIKE '{{ gl_batch }}%'
+    partitioning: { column: gl_seq, num_partitions: 32, auto_bounds: true }
+    derived_columns:
+      signed_amount: "CASE WHEN drcr_ind = 'D' THEN -lcy_amount ELSE lcy_amount END"
+    repartition: { num: 200, columns: [external_ref] }
+
+  # PostgreSQL wallet ledger - explicit predicates (one partition per product)
+  - name: wallet
+    connector: jdbc
+    options:
+      url: "{{ secret('WALLET_DB_URL') }}"
+      driver: org.postgresql.Driver
+      user: "{{ secret('WALLET_DB_USER') }}"
+      password: "{{ secret('WALLET_DB_PASSWORD') }}"
+    table: ledger.wallet_txn
+    partitioning:
+      predicates:
+        - "product = 'WALLET' AND created_at >= '{{ d_iso }}' AND created_at < '{{ d_next }}'"
+        - "product = 'TRANSFER' AND created_at >= '{{ d_iso }}' AND created_at < '{{ d_next }}'"
+    filter: "product IN {{ product_in }}"
+    column_formats:
+      - { column: reference, trim: true, upper: true }
+      - { column: amount, type: decimal, precision: 18, scale: 2 }
+    repartition: { num: 200, columns: [reference] }
+
+  # Payment gateway events from Kafka (bounded batch read of the day's offsets)
+  - name: gateway
+    connector: kafka
+    options:
+      kafka.bootstrap.servers: kafka-1:9092
+      subscribe: pg.settlements
+      startingOffsets: earliest
+      endingOffsets: latest
+      kafka.security.protocol: SASL_SSL
+      kafka.sasl.mechanism: SCRAM-SHA-512
+      kafka.sasl.jaas.config: "org.apache.kafka.common.security.scram.ScramLoginModule required username='{{ secret('KAFKA_USER') }}' password='{{ secret('KAFKA_PASSWORD') }}';"
+    schema: "txn_ref STRING, amount DECIMAL(18,2), status STRING, settled_at TIMESTAMP"
+    filter: "to_date(settled_at) = date'{{ d_iso }}'"
+
+  # MongoDB merchant reference data via the Mongo Spark connector (RECONIX_SPARK_PACKAGES=org.mongodb.spark:mongo-spark-connector_2.12:10.4.0)
+  - name: merchants
+    connector: spark_format
+    format: mongodb
+    options:
+      connection.uri: "{{ secret('MONGO_URI') }}"
+      database: merchants
+      collection: profiles
+    select: ["merchant_id", "upper(status) AS merchant_status"]
+    persist: MEMORY_ONLY
+
+  # Temp view joining earlier datasets of the same run
+  - name: wallet_enriched
+    connector: tempview
+    query: >
+      SELECT w.*, m.merchant_status
+      FROM wallet w LEFT JOIN merchants m ON w.merchant_id = m.merchant_id
+    tempview: v_wallet
+
+legs:
+  - name: wallet_vs_gl
+    left: v_wallet
+    right: gl
+    direction: both
+    keys:
+      - { left: reference, right: external_ref, case_insensitive: true }
+    match_rules:                                 # OR fallback when references are missing / mangled
+      - name: account_amount_date
+        keys:
+          - { left: account_no, right: ac_no }
+          - { left: amount, right: signed_amount, cast: "decimal(18,2)" }
+        condition: "to_date(l.created_at) = r.trn_dt"
+    compare:
+      - { name: amount, left: amount, right: signed_amount, type: numeric, tolerance: 0.01 }
+      - { name: account, left: account_no, right: ac_no }
+    compare_logic: "amount AND account"
+    amount_left: amount
+    amount_right: signed_amount
+    partitions: 200
+    output:
+      columns: [key_reference, match_rule, mismatch_fields, left_account_no, right_ac_no,
+                "left_amount AS wallet_amount", "right_signed_amount AS gl_amount",
+                "left_amount - right_signed_amount AS difference", left_merchant_status, right_batch_no]
+      exceptions:
+        connector: jdbc
+        table: recon.exceptions
+        options:
+          url: "{{ secret('RECON_DB_URL') }}"
+          driver: org.postgresql.Driver
+          user: "{{ secret('RECON_DB_USER') }}"
+          password: "{{ secret('RECON_DB_PASSWORD') }}"
+        mode: append
+        # idempotent: a resumed run first removes rows written by a failed attempt
+        pre_actions:
+          - "DELETE FROM recon.exceptions WHERE run_id = '{{ run_id }}' AND leg = '{{ leg }}'"
+
+  - name: wallet_vs_gateway
+    left: v_wallet
+    right: gateway
+    direction: forward                           # only wallet -> gateway
+    keys: [{ left: reference, right: txn_ref }]
+    compare:
+      - { left: amount, right: amount, type: numeric, tolerance_pct: 0.0001 }
+      - { name: status, left: status, right: status, case_insensitive: true }
+    output:
+      exceptions:
+        connector: kafka
+        topic: recon.exceptions
+        options: { kafka.bootstrap.servers: kafka-1:9092, key_column: key_reference }
+
+  # GL items not in the wallet (backward of leg 1) checked against the gateway
+  - name: gl_orphans_vs_gateway
+    left: wallet_vs_gl_backward_unmatched
+    right: gateway
+    direction: forward
+    keys: [{ left: external_ref, right: txn_ref }]
+    broadcast: right
+    output:
+      exceptions:
+        connector: file
+        format: parquet
+        mode: overwrite
+        path: "s3a://recon-lake/exceptions/{{ recon_id }}/{{ leg }}/dt={{ d_iso }}/run_id={{ run_id }}"
+
+metrics_sink:
+  connector: jdbc
+  table: recon.run_metrics
+  options:
+    url: "{{ secret('RECON_DB_URL') }}"
+    driver: org.postgresql.Driver
+    user: "{{ secret('RECON_DB_USER') }}"
+    password: "{{ secret('RECON_DB_PASSWORD') }}"
+
+notifications:
+  always: [finance-recon@bank.com]
+  on_failure: [data-oncall@bank.com]
+  on_alert: [head-recon@bank.com]
+
+alerts:
+  min_match_rate: 0.995
+  max_exceptions: 5000
+  max_duration_minutes: 60
+
+spark_conf:
+  spark.sql.shuffle.partitions: "400"
+  spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes: "268435456"

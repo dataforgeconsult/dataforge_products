@@ -1,0 +1,34 @@
+# staging environment. Build:  kustomize build deploy/k8s/overlays/staging
+# The pipeline sets the image tag:  kustomize edit set image registry.example.com/reconix=<repo>:<tag>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: reconix-staging
+resources:
+  - namespace.yaml
+  - ../../base
+images:
+  - name: registry.example.com/reconix
+    newName: registry.example.com/reconix   # EDIT: your registry/repository
+    newTag: "1.1.0"                         # replaced by the pipeline on every deploy
+patches:
+  - path: config-patch.yaml
+  - target: { kind: Ingress, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/rules/0/host, value: reconix-staging.example.com }
+      - { op: replace, path: /spec/tls/0/hosts/0, value: reconix-staging.example.com }
+      - { op: replace, path: /spec/tls/0/secretName, value: reconix-staging-tls }
+  - target: { kind: Deployment, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 1 }
+      - { op: add, path: /spec/template/spec/imagePullSecrets, value: [{ name: regcred }] }
+  - target: { kind: Deployment, name: reconix-worker }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 1 }
+      - { op: add, path: /spec/template/spec/imagePullSecrets, value: [{ name: regcred }] }
+  - target: { kind: HorizontalPodAutoscaler, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 1 }
+      - { op: replace, path: /spec/maxReplicas, value: 2 }
+  - target: { kind: PodDisruptionBudget, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/minAvailable, value: 0 }   # single replica in staging: don't block node drains

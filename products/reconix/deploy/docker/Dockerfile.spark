@@ -1,0 +1,13 @@
+# Spark standalone node (master / worker) with the same Python minor version as Reconix.
+#   docker build -f deploy/docker/Dockerfile.spark --build-arg SPARK_VERSION=3.5.3 -t reconix-spark:3.5.3 .
+ARG PYTHON_VERSION=3.11
+FROM python:${PYTHON_VERSION}-slim-bookworm
+ARG SPARK_VERSION=3.5.3
+ARG HADOOP=3
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless curl procps tini \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://archive.apache.org/dist/spark/spark-${SPARK_VERSION}/spark-${SPARK_VERSION}-bin-hadoop${HADOOP}.tgz \
+       | tar -xz -C /opt && ln -s /opt/spark-${SPARK_VERSION}-bin-hadoop${HADOOP} /opt/spark
+ENV SPARK_HOME=/opt/spark JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 PYSPARK_PYTHON=python3 \
+    PATH=/opt/spark/bin:$PATH SPARK_NO_DAEMONIZE=true
+ENTRYPOINT ["/usr/bin/tini", "--"]

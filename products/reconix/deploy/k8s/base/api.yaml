@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reconix-api
+  labels: { app: reconix, component: api }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: reconix, component: api } }
+  template:
+    metadata:
+      labels: { app: reconix, component: api }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8080", prometheus.io/path: /metrics }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 0 }
+      containers:
+        - name: api
+          image: registry.example.com/reconix:1.1.0
+          args: ["api"]
+          ports: [{ name: http, containerPort: 8080 }]
+          envFrom: [{ configMapRef: { name: reconix-config } }, { secretRef: { name: reconix-secrets } }]
+          volumeMounts:
+            - { name: brand, mountPath: /opt/reconix/brand, readOnly: true }
+          readinessProbe: { httpGet: { path: /ready, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /health, port: http }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "2", memory: 2Gi }
+      volumes:
+        # kubectl -n reconix create configmap reconix-brand --from-file=logo.svg=/path/to/interswitch-logo-light.svg
+        - name: brand
+          configMap: { name: reconix-brand, optional: true }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reconix-api
+spec:
+  selector: { app: reconix, component: api }
+  ports: [{ name: http, port: 80, targetPort: http }]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: reconix-api
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 25m      # FRD uploads
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600" # AI calls + live run event streams (SSE)
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"     # SSE: deliver run events immediately
+spec:
+  ingressClassName: nginx
+  tls: [{ hosts: [reconix.example.com], secretName: reconix-tls }]
+  rules:
+    - host: reconix.example.com
+      http:
+        paths: [{ path: /, pathType: Prefix, backend: { service: { name: reconix-api, port: { name: http } } } }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: reconix-api
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: reconix-api }
+  minReplicas: 2
+  maxReplicas: 6
+  metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } } }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: reconix-api
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: reconix, component: api } }

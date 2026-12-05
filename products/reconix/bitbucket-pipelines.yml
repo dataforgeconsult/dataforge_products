@@ -1,0 +1,117 @@
+# Reconix CI/CD: Bitbucket Pipelines -> container registry -> Kubernetes (staging, production)
+#
+# Flow
+#   pull request          : tests (Python + Spark local) and console build
+#   push to develop       : tests -> build & push image -> deploy STAGING (automatic)
+#   push to main          : tests -> build & push image -> deploy STAGING -> deploy PRODUCTION (manual approval)
+#   tag v*                : build & push a release image (e.g. 1.1.0)
+#   custom "rollback"     : redeploy an existing image tag (IMAGE_TAG variable) to an environment
+#
+# Repository variables (Repository settings > Repository variables):
+#   REGISTRY            e.g. harbor.bank.local | <acct>.dkr.ecr.<region>.amazonaws.com | myacr.azurecr.io | docker.io
+#   IMAGE_REPO          e.g. harbor.bank.local/recon/reconix
+#   REGISTRY_USER       (secured) robot/service account
+#   REGISTRY_PASSWORD   (secured)
+#   SPARK_VERSION       must equal the standalone Spark cluster version, e.g. 3.5.3
+# Deployment variables (Repository settings > Deployments > staging / production), all SECURED:
+#   KUBECONFIG_B64, RECONIX_DATABASE_URL, RECONIX_API_KEYS, RECONIX_SECRET_KEY, RECONIX_AI_GATEWAY_API_KEY,
+#   RECONIX_SMTP_USERNAME, RECONIX_SMTP_PASSWORD, (optional) RECONIX_KAFKA_SASL_USERNAME/PASSWORD, APP_URL (not secured)
+#
+# Private / on-prem cluster: Bitbucket Cloud cannot reach a private Kubernetes API. Register a Bitbucket
+# self-hosted runner inside the network and uncomment `runs-on` on the deploy steps.
+
+image: atlassian/default-image:4
+
+definitions:
+  services:
+    docker:
+      memory: 6144            # image build (npm + pip + jars); needs a size: 2x step
+  caches:
+    npm-ui: ui/node_modules
+    pip-ci: ~/.cache/pip
+
+  steps:
+    - step: &test
+        name: Test (Python + Spark local + console build)
+        image: python:3.11-bookworm
+        size: 2x
+        caches: [pip-ci, npm-ui]
+        script:
+          - apt-get update -qq && apt-get install -y -qq openjdk-17-jre-headless nodejs npm > /dev/null
+          - pip install -q "pyspark==${SPARK_VERSION:-3.5.3}" -e ".[dev,postgres,connectors]"
+          - pytest -q --junitxml=test-reports/junit.xml
+          - cd ui && npm ci --no-audit --no-fund && npm run build
+        artifacts:
+          - test-reports/**
+
+    - step: &build
+        name: Build & push image
+        size: 2x
+        services: [docker]
+        script:
+          - export TAG="${BITBUCKET_TAG:-${BITBUCKET_BRANCH//\//-}-${BITBUCKET_BUILD_NUMBER}-${BITBUCKET_COMMIT:0:7}}"
+          - export TAG="${TAG#v}"
+          - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+          - docker build -f deploy/docker/Dockerfile --build-arg SPARK_VERSION="${SPARK_VERSION:-3.5.3}"
+            --label org.opencontainers.image.revision="$BITBUCKET_COMMIT" -t "$IMAGE_REPO:$TAG" .
+          - docker push "$IMAGE_REPO:$TAG"
+          - echo "IMAGE=$IMAGE_REPO:$TAG" > image.env
+        artifacts: [image.env]
+
+    - step: &deploy
+        name: Deploy
+        image: alpine/k8s:1.33.10   # kubectl + kustomize; pin to your cluster's minor version
+        # runs-on: [self.hosted, linux]   # uncomment for a private/on-prem cluster
+        script:
+          - source image.env
+          - ENV="$BITBUCKET_DEPLOYMENT_ENVIRONMENT" IMAGE="$IMAGE" ./deploy/k8s/scripts/deploy.sh
+
+pipelines:
+  pull-requests:
+    '**':
+      - step: *test
+
+  branches:
+    develop:
+      - step: *test
+      - step: *build
+      - step:
+          <<: *deploy
+          name: Deploy to staging
+          deployment: staging
+    main:
+      - step: *test
+      - step: *build
+      - step:
+          <<: *deploy
+          name: Deploy to staging
+          deployment: staging
+      - step:
+          <<: *deploy
+          name: Deploy to production
+          deployment: production
+          trigger: manual
+
+  tags:
+    'v*':
+      - step: *test
+      - step: *build
+
+  custom:
+    rollback:                       # Run pipeline > rollback, set IMAGE_TAG and choose the environment step
+      - variables:
+          - name: IMAGE_TAG
+      - step:
+          name: Redeploy image to staging
+          image: alpine/k8s:1.33.10
+          deployment: staging
+          trigger: manual
+          script:
+            - ENV=staging IMAGE="$IMAGE_REPO:$IMAGE_TAG" ./deploy/k8s/scripts/deploy.sh
+      - step:
+          name: Redeploy image to production
+          image: alpine/k8s:1.33.10
+          deployment: production
+          trigger: manual
+          script:
+            - ENV=production IMAGE="$IMAGE_REPO:$IMAGE_TAG" ./deploy/k8s/scripts/deploy.sh

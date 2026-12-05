@@ -1,0 +1,11 @@
+# Shared checkpoint storage (ReadWriteMany: NFS, CephFS, EFS, Azure Files, Filestore).
+# Skip this and set RECONIX_CHECKPOINT_DIR to s3a:// / abfss:// / gs:// when using object storage.
+# The SAME path must be mounted on every Spark worker (executors write checkpoints).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reconix-checkpoints
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs-client
+  resources: { requests: { storage: 500Gi } }

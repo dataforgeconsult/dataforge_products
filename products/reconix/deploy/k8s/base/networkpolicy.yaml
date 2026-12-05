@@ -1,0 +1,12 @@
+# Optional: restrict traffic. The API pods need egress to every SOURCE (for "Test connection" and the
+# table/column/file dropdowns) as well as the DB; workers need egress to sources, Spark, Kafka, SMTP, AI gateway.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: reconix-api-ingress
+spec:
+  podSelector: { matchLabels: { app: reconix, component: api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } } }]
+      ports: [{ port: 8080 }]

@@ -1,0 +1,23 @@
+[Unit]
+Description=Reconix run worker (hosts Spark drivers)
+After=network-online.target remote-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=reconix
+Group=reconix
+EnvironmentFile=/etc/reconix/reconix.env
+Environment=JAVA_HOME=/usr/lib/jvm/jre-17
+Environment=RECONIX_LOG_DIR=/var/log/reconix
+WorkingDirectory=/opt/reconix/src
+ExecStart=/opt/reconix/venv/bin/reconix worker
+# allow running recons to finish their current stage on restart
+KillMode=mixed
+TimeoutStopSec=600
+Restart=always
+RestartSec=10
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

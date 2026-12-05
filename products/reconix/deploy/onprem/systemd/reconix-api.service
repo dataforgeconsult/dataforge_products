@@ -1,0 +1,18 @@
+[Unit]
+Description=Reconix API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=reconix
+Group=reconix
+EnvironmentFile=/etc/reconix/reconix.env
+WorkingDirectory=/opt/reconix/src
+ExecStart=/opt/reconix/venv/bin/reconix api
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

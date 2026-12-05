@@ -1,0 +1,174 @@
+# Card settlement reconciliation - Switch vs Core Banking (two-way), then Switch-only items vs Scheme (forward)
+recon_id: card_settlement_daily
+name: Card Settlement Daily Recon
+description: >
+  Reconciles approved switch transactions against core banking postings (forward & backward),
+  then checks switch items not posted in core banking against the scheme settlement file.
+owner: recon-ops@bank.com
+tags: [cards, settlement, daily]
+
+# Runtime parameters (override per run: -p run_date=2026-11-05 or API body {"params": {...}})
+parameters:
+  # T-1 of the schedule fire time for scheduled runs, else T-1 of today (override with -p run_date=...)
+  run_date: "{{ (scheduled_at or today()) | date_add(-1) }}"
+  data_dir: ./examples/data
+  out_dir: /tmp/reconix-out
+  channels: "POS,ATM,WEB"
+
+# Variables: date formatting, concatenation, variable formatting. Later variables may use earlier ones.
+variables:
+  business_date: { value: "{{ run_date }}", type: date }
+  file_tag: "{{ business_date | date_format('yyyyMMdd') }}"
+  pretty_date: "{{ business_date | date_format('dd-MMM-yyyy') | upper }}"
+  batch_ref: "{{ concat('STL', '_', business_date | date_format('yyMMdd'), '_', recon_id | upper) }}"
+  channel_list: "{{ channels | sql_in }}"
+  window_start: "{{ business_date | date_format('yyyy-MM-dd') }} 00:00:00"
+  window_end: "{{ business_date | date_add(1) | date_format('yyyy-MM-dd') }} 00:00:00"
+
+datasets:
+  # 1. Switch transactions from a CSV file (in production: jdbc - see examples/configs/jdbc_sources.yaml)
+  - name: switch_raw
+    connector: file
+    format: csv
+    path: "{{ data_dir }}/switch_{{ file_tag }}.csv"
+    schema: "rrn STRING, stan STRING, terminal_id STRING, pan_masked STRING, amount DECIMAL(18,2), currency STRING, txn_time STRING, response_code STRING, channel STRING"
+    column_formats:
+      - { column: txn_time, type: timestamp, input_format: "yyyy-MM-dd HH:mm:ss" }
+    derived_columns:
+      txn_date: "to_date(txn_time)"
+      switch_ref: "concat_ws('-', terminal_id, stan)"
+      status_norm: "CASE WHEN response_code = '00' THEN 'SUCCESS' ELSE 'FAILED' END"
+    filter: "txn_time >= timestamp'{{ window_start }}' AND txn_time < timestamp'{{ window_end }}'"
+    persist: MEMORY_AND_DISK
+
+  # 2. Temp view built from the previous read in the SAME run (approved only, enriched)
+  - name: switch_approved
+    connector: tempview
+    query: >
+      SELECT s.*, '{{ batch_ref }}' AS batch_ref
+      FROM switch_raw s
+      WHERE response_code = '00' AND channel IN {{ channel_list }}
+    repartition: { num: 8, columns: [rrn] }
+    tempview: v_switch_approved
+
+  # 3. Core banking postings - pipe delimited, amounts with thousand separators, dd/MM/yyyy dates
+  - name: cbs
+    connector: file
+    format: csv
+    path: "{{ data_dir }}/cbs_{{ file_tag }}.csv"
+    options: { delimiter: "|", header: "true", inferSchema: "false" }
+    column_formats:
+      - { column: txn_amount, regex_replace: [",", ""], type: decimal, precision: 18, scale: 2 }
+      - { column: value_date, type: date, input_format: "dd/MM/yyyy" }
+      - { column: status, trim: true, upper: true }
+      - { column: ref_no, trim: true }
+    repartition: { num: 8, columns: [ref_no] }
+
+  # 4. Scheme settlement file (JSON lines)
+  - name: scheme
+    connector: file
+    format: json
+    path: "{{ data_dir }}/scheme_{{ file_tag }}.json"
+    schema: "retrieval_ref STRING, settle_amount DOUBLE, settle_date STRING, scheme STRING"
+    count_rows: true
+
+legs:
+  - name: switch_vs_cbs
+    description: Approved switch transactions vs core banking postings
+    left: v_switch_approved
+    right: cbs
+    direction: both               # forward | backward | both
+    keys:                         # primary rule: all keys AND-ed
+      - { left: rrn, right: ref_no }
+    # OR: records not matched on RRN are retried on terminal + STAN parsed from the CBS narration,
+    # AND an amount condition (any Spark SQL logic over l.<col> / r.<col>)
+    match_rules:
+      - name: terminal_stan
+        keys:
+          - { left: terminal_id, right: narration, right_expr: "try_element_at(split(narration, '/'), 2)" }
+          - { left: stan, right: narration, right_expr: "try_element_at(split(narration, '/'), 3)" }
+        condition: "abs(l.amount - r.txn_amount) <= 1.00 AND l.txn_date = r.value_date"
+    compare:
+      - { name: amount, left: amount, right: txn_amount, type: numeric, tolerance: 0.01 }
+      - { name: txn_date, left: txn_date, right: value_date, type: date }
+      - { name: status, left: status_norm, right: status, type: string, case_insensitive: true }
+    compare_logic: "amount AND status AND txn_date"   # e.g. "amount AND (txn_date OR status)"
+    right_filter: "status IS NOT NULL"
+    duplicates: flag
+    amount_left: amount
+    amount_right: txn_amount
+    partitions: 8                 # co-partition both sides by key -> single shuffle
+    persist: MEMORY_AND_DISK
+    output:
+      # columns shown in every exception/matched output of this leg (names or SQL expressions)
+      columns:
+        - key_rrn
+        - match_rule
+        - mismatch_fields
+        - left_terminal_id
+        - left_channel
+        - left_amount AS switch_amount
+        - right_txn_amount AS cbs_amount
+        - round(right_txn_amount - left_amount, 2) AS amount_diff
+        - left_txn_date
+        - right_value_date
+        - right_status
+      exceptions:
+        connector: file
+        format: parquet
+        mode: overwrite           # path is per run -> idempotent on resume
+        path: "{{ out_dir }}/exceptions/{{ recon_id }}/{{ leg }}/dt={{ file_tag }}/run_id={{ run_id }}"
+      forward_unmatched:
+        connector: file
+        format: csv
+        mode: overwrite
+        coalesce: 1
+        path: "{{ out_dir }}/reports/{{ leg }}_forward_unmatched_{{ file_tag }}"
+
+  # Chained leg: consumes the forward-unmatched view of the previous leg (original column names)
+  - name: unposted_vs_scheme
+    description: Switch items missing in CBS checked against scheme settlement
+    left: switch_vs_cbs_forward_unmatched
+    right: scheme
+    direction: forward
+    keys:
+      - { left: rrn, right: retrieval_ref }
+    compare:
+      - { left: amount, right: settle_amount, type: numeric, tolerance: 0.01 }
+    amount_left: amount
+    broadcast: right              # small side
+    output:
+      exceptions:
+        connector: file
+        format: parquet
+        mode: overwrite
+        path: "{{ out_dir }}/exceptions/{{ recon_id }}/{{ leg }}/dt={{ file_tag }}/run_id={{ run_id }}"
+
+metrics_sink:
+  connector: file
+  format: parquet
+  mode: append
+  path: "{{ out_dir }}/metrics/{{ recon_id }}"
+  partition_by: [business_date]
+
+notifications:
+  always: [recon-ops@bank.com]
+  on_failure: [data-oncall@bank.com]
+  on_alert: [recon-lead@bank.com]
+  subject: "[Reconix][{{ status }}] Card settlement {{ pretty_date }}"
+  attach_exception_sample: true
+  sample_rows: 200
+
+alerts:
+  min_match_rate: 0.97
+  max_exception_rate: 0.05
+  max_duration_minutes: 45
+  anomaly_zscore: 3.0
+  lookback_runs: 30
+
+resume:
+  checkpoint_datasets: true
+  checkpoint_legs: true
+
+spark_conf:
+  spark.sql.shuffle.partitions: "16"

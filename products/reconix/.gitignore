@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.db
+*.db-*
+.env
+dist/
+build/
+*.egg-info/
+spark-warehouse/
+metastore_db/
+examples/data/*.csv
+examples/data/*.json

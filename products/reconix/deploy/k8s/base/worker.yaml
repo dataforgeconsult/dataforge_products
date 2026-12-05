@@ -1,0 +1,52 @@
+# Workers host the Spark DRIVER of each run (client mode). Executors on the Spark cluster connect BACK to the
+# driver at POD_IP:7078/7079, so pod IPs must be routable from Spark workers:
+#   * Spark cluster in the same k8s cluster (deploy/k8s/spark) -> works as is
+#   * External / on-prem Spark cluster -> set hostNetwork: true (below) or use a routable CNI (Calico BGP, AWS VPC CNI)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reconix-worker
+  labels: { app: reconix, component: worker }
+spec:
+  replicas: 3                      # = max concurrent runs (WORKER_CONCURRENCY=1 per pod)
+  strategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 1, maxSurge: 0 } }
+  selector: { matchLabels: { app: reconix, component: worker } }
+  template:
+    metadata:
+      labels: { app: reconix, component: worker }
+    spec:
+      # hostNetwork: true             # enable for external Spark clusters that cannot reach pod IPs
+      # dnsPolicy: ClusterFirstWithHostNet
+      terminationGracePeriodSeconds: 600   # let running recons reach a stage boundary
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 0 }
+      containers:
+        - name: worker
+          image: registry.example.com/reconix:1.1.0
+          args: ["worker"]
+          env:
+            - name: POD_IP
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+            - name: RECONIX_SPARK_DRIVER_HOST
+              valueFrom: { fieldRef: { fieldPath: status.podIP } }
+          envFrom: [{ configMapRef: { name: reconix-config } }, { secretRef: { name: reconix-secrets } }]
+          ports:
+            - { name: driver, containerPort: 7078 }
+            - { name: blockmgr, containerPort: 7079 }
+            - { name: spark-ui, containerPort: 4040 }
+          volumeMounts:
+            - { name: checkpoints, mountPath: /data/reconix }
+            - { name: secrets, mountPath: /var/run/secrets/reconix, readOnly: true }
+            # SSH launch mode: private key + pinned known_hosts
+            # kubectl -n reconix create secret generic reconix-ssh --from-file=id_ed25519 --from-file=known_hosts
+            - { name: ssh, mountPath: /etc/reconix/ssh, readOnly: true }
+          resources:                 # driver memory: collect()s are small; 4-8Gi is plenty
+            requests: { cpu: "1", memory: 4Gi }
+            limits: { cpu: "4", memory: 8Gi }
+          livenessProbe: { exec: { command: ["pgrep", "-f", "reconix worker"] }, periodSeconds: 30 }
+      volumes:
+        - name: checkpoints
+          persistentVolumeClaim: { claimName: reconix-checkpoints }
+        - name: secrets
+          secret: { secretName: reconix-secrets }
+        - name: ssh
+          secret: { secretName: reconix-ssh, defaultMode: 0400, optional: true }

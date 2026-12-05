@@ -1,0 +1,93 @@
+# Full single-host stack: PostgreSQL, Kafka (KRaft), Spark standalone (master + 2 workers),
+# Reconix API + worker, MailHog (SMTP sink, UI on :8025) and Kafka UI (:8090).
+#   cd deploy/docker && cp ../../.env.example .env && docker compose up -d --build
+#   open http://localhost:8080 (web console), /docs (API), http://localhost:8081 (Spark master)
+#   sample sources: docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d
+name: reconix
+
+x-reconix-env: &reconix-env
+  RECONIX_DATABASE_URL: postgresql+psycopg2://reconix:reconix@postgres:5432/reconix
+  RECONIX_SPARK_MASTER_URL: spark://spark-master:7077
+  RECONIX_CHECKPOINT_DIR: /data/reconix/checkpoints
+  RECONIX_KAFKA_ENABLED: "true"
+  RECONIX_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  RECONIX_KAFKA_TOPIC: reconix.run.events
+  RECONIX_SMTP_ENABLED: "true"
+  RECONIX_SMTP_HOST: mailhog
+  RECONIX_SMTP_PORT: "1025"
+  RECONIX_SMTP_STARTTLS: "false"
+  RECONIX_SMTP_FROM: reconix@example.com
+  RECONIX_API_KEYS: ${RECONIX_API_KEYS:-change-me}
+  RECONIX_SECRET_KEY: ${RECONIX_SECRET_KEY:-}
+  RECONIX_ENV_NAME: ${RECONIX_ENV_NAME:-compose}
+  RECONIX_AI_GATEWAY_URL: ${RECONIX_AI_GATEWAY_URL:-https://mfm.ai-gateway.com}
+  RECONIX_AI_GATEWAY_API_KEY: ${RECONIX_AI_GATEWAY_API_KEY:-}
+  RECONIX_AI_DEFAULT_MODEL: ${RECONIX_AI_DEFAULT_MODEL:-deepseek-4.1}
+  RECONIX_AI_FALLBACK_MODELS: ${RECONIX_AI_FALLBACK_MODELS:-kimi-2.6}
+  RECONIX_SPARK_EXECUTOR_MEMORY: 2g
+  RECONIX_SPARK_CORES_MAX: "4"
+
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: reconix, POSTGRES_PASSWORD: reconix, POSTGRES_DB: reconix }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U reconix"], interval: 5s, retries: 20 }
+
+  kafka:
+    image: bitnami/kafka:3.7
+    environment:
+      KAFKA_CFG_NODE_ID: "1"
+      KAFKA_CFG_PROCESS_ROLES: broker,controller
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes: [kafkadata:/bitnami/kafka]
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    environment: { KAFKA_CLUSTERS_0_NAME: local, KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092 }
+    ports: ["8090:8080"]
+    depends_on: [kafka]
+
+  # Spark image runs the same Python minor as Reconix (needed on executors for PySpark)
+  spark-master:
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile.spark }
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+    environment: { SPARK_MASTER_HOST: spark-master }
+    ports: ["8081:8080", "7077:7077"]
+
+  spark-worker:
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile.spark }
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    environment: { SPARK_WORKER_CORES: "2", SPARK_WORKER_MEMORY: 3g }
+    volumes: [checkpoints:/data/reconix, ../../examples:/opt/reconix/examples:ro, out:/tmp/reconix-out]
+    deploy: { replicas: 2 }
+    depends_on: [spark-master]
+
+  api:
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
+    command: ["api"]
+    environment: *reconix-env
+    ports: ["8080:8080"]
+    volumes: [checkpoints:/data/reconix]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  worker:
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
+    command: ["worker"]
+    hostname: reconix-worker            # driver host advertised to executors
+    environment:
+      <<: *reconix-env
+      RECONIX_SPARK_DRIVER_HOST: reconix-worker
+      RECONIX_WORKER_CONCURRENCY: "2"
+    volumes: [checkpoints:/data/reconix, ../../examples:/opt/reconix/examples:ro, out:/tmp/reconix-out]
+    depends_on: { postgres: { condition: service_healthy }, spark-master: { condition: service_started } }
+
+  mailhog:
+    image: mailhog/mailhog
+    ports: ["8025:8025"]
+
+volumes: { pgdata: {}, kafkadata: {}, checkpoints: {}, out: {} }

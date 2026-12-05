@@ -1,0 +1,55 @@
+# Optional: Spark STANDALONE cluster inside Kubernetes (use when you don't have one already).
+# kubectl -n reconix apply -f deploy/k8s/spark/spark-cluster.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: spark-master, labels: { app: spark, role: master } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: spark, role: master } }
+  template:
+    metadata: { labels: { app: spark, role: master } }
+    spec:
+      containers:
+        - name: master
+          image: registry.example.com/reconix-spark:3.5.3     # deploy/docker/Dockerfile.spark
+          command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
+          env: [{ name: SPARK_MASTER_HOST, value: "0.0.0.0" }]
+          ports: [{ containerPort: 7077, name: spark }, { containerPort: 8080, name: ui }]
+          resources: { requests: { cpu: "1", memory: 2Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: spark-master }
+spec:
+  selector: { app: spark, role: master }
+  ports: [{ name: spark, port: 7077 }, { name: ui, port: 8080 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: spark-worker }
+spec:
+  serviceName: spark-worker
+  replicas: 5
+  selector: { matchLabels: { app: spark, role: worker } }
+  template:
+    metadata: { labels: { app: spark, role: worker } }
+    spec:
+      containers:
+        - name: worker
+          image: registry.example.com/reconix-spark:3.5.3
+          command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+          env:
+            - { name: SPARK_WORKER_CORES, value: "8" }
+            - { name: SPARK_WORKER_MEMORY, value: "28g" }
+            - { name: SPARK_WORKER_DIR, value: /scratch/work }
+            - { name: SPARK_LOCAL_DIRS, value: /scratch/local }        # shuffle + DISK persistence
+          resources: { requests: { cpu: "8", memory: 32Gi }, limits: { memory: 32Gi } }
+          volumeMounts:
+            - { name: scratch, mountPath: /scratch }
+            - { name: checkpoints, mountPath: /data/reconix }
+      volumes:
+        - name: checkpoints
+          persistentVolumeClaim: { claimName: reconix-checkpoints }
+  volumeClaimTemplates:
+    - metadata: { name: scratch }
+      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 200Gi } } }

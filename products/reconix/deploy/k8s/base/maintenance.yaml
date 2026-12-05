@@ -1,0 +1,38 @@
+# Daily checkpoint cleanup (older than retention).
+# The second CronJob is OPTIONAL: an example of triggering from Kubernetes instead of the built-in scheduler
+# (POST /api/v1/recons/{id}/schedules), for teams that standardise on external schedulers.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: reconix-checkpoint-cleanup
+spec:
+  schedule: "30 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: registry.example.com/reconix:1.1.0
+              command: ["sh", "-c", "find /data/reconix/checkpoints -mindepth 2 -maxdepth 2 -type d -mtime +7 -exec rm -rf {} +"]
+              volumeMounts: [{ name: checkpoints, mountPath: /data/reconix }]
+          volumes: [{ name: checkpoints, persistentVolumeClaim: { claimName: reconix-checkpoints } }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: trigger-card-settlement-daily
+spec:
+  schedule: "0 6 * * *"
+  timeZone: Africa/Lagos
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: trigger
+              image: curlimages/curl:8.10.1
+              env: [{ name: API_KEY, valueFrom: { secretKeyRef: { name: reconix-secrets, key: RECONIX_API_KEYS } } }]
+              command: ["sh", "-c", "curl -fsS -X POST -H \"X-API-Key: ${API_KEY%%,*}\" -H 'X-User: scheduler' -H 'Content-Type: application/json' -d '{\"params\":{}}' http://reconix-api/api/v1/recons/card_settlement_daily/runs"]

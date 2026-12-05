@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reconix-config
+data:
+  RECONIX_ENV_NAME: prod
+  RECONIX_LOG_LEVEL: INFO
+  RECONIX_SPARK_MASTER_URL: spark://spark-master.reconix.svc.cluster.local:7077   # or your external cluster
+  RECONIX_SPARK_LAUNCH_MODE: python
+  RECONIX_SPARK_SHUFFLE_PARTITIONS: "400"
+  RECONIX_SPARK_EXECUTOR_MEMORY: 8g
+  RECONIX_SPARK_EXECUTOR_CORES: "4"
+  RECONIX_SPARK_CORES_MAX: "40"
+  RECONIX_SPARK_DRIVER_PORT: "7078"
+  RECONIX_SPARK_BLOCK_MANAGER_PORT: "7079"
+  RECONIX_CHECKPOINT_DIR: /data/reconix/checkpoints        # or s3a://bucket/reconix/checkpoints
+  RECONIX_WORKER_CONCURRENCY: "1"                          # 1 run per pod -> fixed driver ports; scale pods instead
+  RECONIX_KAFKA_ENABLED: "true"
+  RECONIX_KAFKA_BOOTSTRAP_SERVERS: kafka-bootstrap.kafka.svc:9092
+  RECONIX_KAFKA_TOPIC: reconix.run.events
+  RECONIX_KAFKA_SECURITY_PROTOCOL: PLAINTEXT
+  RECONIX_SMTP_ENABLED: "true"
+  RECONIX_SMTP_HOST: smtp.example.com
+  RECONIX_SMTP_PORT: "587"
+  RECONIX_SMTP_FROM: reconix@example.com
+  RECONIX_AI_ENABLED: "true"
+  RECONIX_AI_GATEWAY_URL: https://mfm.ai-gateway.com
+  RECONIX_AI_DEFAULT_MODEL: deepseek-4.1
+  RECONIX_AI_FALLBACK_MODELS: kimi-2.6
+  RECONIX_UI_BASE_URL: https://reconix.example.com
+  # web console branding: logo comes from the reconix-brand ConfigMap mounted at /opt/reconix/brand
+  RECONIX_UI_BRAND_NAME: Interswitch
+  RECONIX_UI_PRODUCT_NAME: Reconix
+  RECONIX_UI_LOGO_URL: /brand/logo.svg
+  RECONIX_UI_BRAND_DIR: /opt/reconix/brand
+  RECONIX_DISCOVERY_TIMEOUT_SECONDS: "20"
+  # SSH launch mode (uncomment to remote into the Spark master for every run; see docs/DEPLOYMENT.md §7.7)
+  # RECONIX_SPARK_LAUNCH_MODE: ssh
+  # RECONIX_SSH_HOSTS: spark-master-1.bank.local,spark-master-2.bank.local
+  # RECONIX_SSH_USER: sparkops
+  # RECONIX_SSH_KEY_FILE: /etc/reconix/ssh/id_ed25519
+  # RECONIX_SSH_KNOWN_HOSTS_FILE: /etc/reconix/ssh/known_hosts
+  # RECONIX_SSH_REMOTE_ENV_FILE: /etc/reconix/reconix.env

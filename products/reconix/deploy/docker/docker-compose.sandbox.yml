@@ -1,0 +1,84 @@
+# Local sandbox: real sources to test connections, dropdowns and full recons on your laptop.
+#
+#   cd deploy/docker
+#   docker compose -f docker-compose.yml -f docker-compose.sandbox.yml up -d --build
+#   open http://localhost:8080   (API key: change-me, or RECONIX_API_KEYS in .env)
+#
+# Sources (all seeded with the card-settlement sample by the `seed` container):
+#   PostgreSQL 16      localhost:5433  switchdb.switch.transactions   user recon / recon123
+#   MySQL 8            localhost:3307  cbs.postings                   user recon / recon123
+#   SQL Server 2022    localhost:1434  master (sa / Recon_12345)      for connection tests
+#   MinIO (S3 / StorageGRID-compatible)  localhost:9000 (console :9001)  minioadmin / minioadmin, bucket settlement
+#   Azurite (Azure Blob)  localhost:10000  devstoreaccount1, container recon-archive
+#   fake-gcs-server (GCS) localhost:4443   bucket recon-gcs
+#   MongoDB 7          localhost:27017  db recon
+# The `connections` container registers matching Reconix connections (src_postgres, src_mysql, ...).
+name: reconix
+
+services:
+  src-postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: recon, POSTGRES_PASSWORD: recon123, POSTGRES_DB: switchdb }
+    ports: ["5433:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U recon"], interval: 5s, retries: 30 }
+
+  src-mysql:
+    image: mysql:8.4
+    environment: { MYSQL_ROOT_PASSWORD: root123, MYSQL_DATABASE: cbs, MYSQL_USER: recon, MYSQL_PASSWORD: recon123 }
+    ports: ["3307:3306"]
+    healthcheck: { test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot123"], interval: 5s, retries: 40 }
+
+  src-sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: "Recon_12345" }
+    ports: ["1434:1433"]
+
+  src-minio:            # S3 API - stands in for NetApp StorageGRID / AWS S3
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: minioadmin, MINIO_ROOT_PASSWORD: minioadmin }
+    ports: ["9000:9000", "9001:9001"]
+
+  src-azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck --loose
+    ports: ["10000:10000"]
+
+  src-gcs:
+    image: fsouza/fake-gcs-server:latest
+    command: ["-scheme", "http", "-port", "4443", "-public-host", "src-gcs:4443"]
+    ports: ["4443:4443"]
+
+  src-mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+
+  seed:                 # loads the sample data into every source once
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
+    entrypoint: ["python", "/opt/reconix/examples/sandbox/seed_sources.py"]
+    environment:
+      PG_HOST: src-postgres
+      PG_PORT: "5432"
+      MYSQL_HOST: src-mysql
+      MYSQL_PORT: "3306"
+      S3_ENDPOINT: http://src-minio:9000
+      AZURE_CONNECTION_STRING: "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://src-azurite:10000/devstoreaccount1;"
+      GCS_ENDPOINT: http://src-gcs:4443
+      MONGO_URI: mongodb://src-mongo:27017
+      SANDBOX_LOCAL_DIR: /data/reconix/landing
+    volumes: [checkpoints:/data/reconix]
+    depends_on:
+      src-postgres: { condition: service_healthy }
+      src-mysql: { condition: service_healthy }
+      src-minio: { condition: service_started }
+      src-azurite: { condition: service_started }
+      src-gcs: { condition: service_started }
+      src-mongo: { condition: service_started }
+    restart: "no"
+
+  connections:          # registers sandbox connections in Reconix via the API
+    build: { context: ../.., dockerfile: deploy/docker/Dockerfile }
+    entrypoint: ["python", "/opt/reconix/examples/sandbox/create_connections.py"]
+    environment: { RECONIX_URL: "http://api:8080", RECONIX_API_KEY: "${RECONIX_API_KEYS:-change-me}", SANDBOX_PROFILE: compose }
+    depends_on: { api: { condition: service_started }, seed: { condition: service_completed_successfully } }
+    restart: "no"

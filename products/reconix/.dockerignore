@@ -1,0 +1,9 @@
+**/node_modules
+ui/dist
+**/__pycache__
+*.db
+*.db-*
+.pytest_cache
+spark-warehouse
+metastore_db
+.env

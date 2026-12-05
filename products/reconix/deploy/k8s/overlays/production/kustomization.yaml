@@ -1,0 +1,31 @@
+# production environment. Build:  kustomize build deploy/k8s/overlays/production
+# The pipeline sets the image tag:  kustomize edit set image registry.example.com/reconix=<repo>:<tag>
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: reconix
+resources:
+  - namespace.yaml
+  - ../../base
+images:
+  - name: registry.example.com/reconix
+    newName: registry.example.com/reconix   # EDIT: your registry/repository
+    newTag: "1.1.0"                         # replaced by the pipeline on every deploy
+patches:
+  - path: config-patch.yaml
+  - target: { kind: Ingress, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/rules/0/host, value: reconix.example.com }
+      - { op: replace, path: /spec/tls/0/hosts/0, value: reconix.example.com }
+      - { op: replace, path: /spec/tls/0/secretName, value: reconix-production-tls }
+  - target: { kind: Deployment, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 2 }
+      - { op: add, path: /spec/template/spec/imagePullSecrets, value: [{ name: regcred }] }
+  - target: { kind: Deployment, name: reconix-worker }
+    patch: |-
+      - { op: replace, path: /spec/replicas, value: 3 }
+      - { op: add, path: /spec/template/spec/imagePullSecrets, value: [{ name: regcred }] }
+  - target: { kind: HorizontalPodAutoscaler, name: reconix-api }
+    patch: |-
+      - { op: replace, path: /spec/minReplicas, value: 2 }
+      - { op: replace, path: /spec/maxReplicas, value: 6 }
