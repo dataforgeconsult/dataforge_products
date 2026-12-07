@@ -170,6 +170,8 @@ All settings use the `RECONIX_` prefix and can come from the environment, a `.en
 | `RECONIX_SSH_BINARY` | ssh | OpenSSH client path |
 | **Checkpoints** | | |
 | `RECONIX_CHECKPOINT_DIR` | /data/reconix/checkpoints | Shared path/URI |
+| `RECONIX_UPLOAD_DIR` | /data/reconix/uploads | Where console uploads kept "on the Reconix server" are saved; put it on the same shared volume as checkpoints when Spark runs on other machines |
+| `RECONIX_UPLOAD_MAX_MB_LOCAL` / `RECONIX_UPLOAD_MAX_MB` | 100 / 2048 | Upload size limits: Reconix server / file storage and database tables. Also raise the ingress body limit (e.g. `nginx.ingress.kubernetes.io/proxy-body-size`) |
 | `RECONIX_CHECKPOINT_RETENTION_DAYS` | 7 | Used by the cleanup job |
 | **Worker** | | |
 | `RECONIX_WORKER_CONCURRENCY` | 2 | Concurrent runs per worker process |

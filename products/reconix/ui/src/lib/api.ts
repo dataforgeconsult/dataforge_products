@@ -123,6 +123,21 @@ export const api = {
     if (recon_id) f.append("recon_id", recon_id);
     return req("POST", "/api/v1/ai/drafts", undefined, { form: f });
   },
+  uploadOptions: () => req("GET", "/api/v1/uploads/options"),
+  upload: (file: File, fields: Record<string, any>) => {
+    const f = new FormData();
+    f.append("file", file);
+    Object.entries(fields).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== "") f.append(k, typeof v === "object" ? JSON.stringify(v) : String(v)); });
+    return req("POST", "/api/v1/uploads", undefined, { form: f });
+  },
+  previewStatement: (file: File, statement: Json) => {
+    const f = new FormData();
+    f.append("file", file);
+    f.append("statement", JSON.stringify(statement || {}));
+    return req("POST", "/api/v1/statements/preview", undefined, { form: f });
+  },
+  previewStoredStatement: (body: Json) => req("POST", "/api/v1/statements/preview-stored", body),
+  fuzzyScore: (a: string, b: string) => req("POST", "/api/v1/fuzzy/score", { a, b }),
   editDraft: (id: string, config_yaml: string) => req("PUT", `/api/v1/ai/drafts/${id}`, { config_yaml }),
   approveDraft: (id: string, comment?: string) => req("POST", `/api/v1/ai/drafts/${id}/approve`, { comment }),
   rejectDraft: (id: string, comment?: string) => req("POST", `/api/v1/ai/drafts/${id}/reject`, { comment }),

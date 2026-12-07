@@ -79,6 +79,11 @@ class Settings(BaseSettings):
 
     # ---- checkpoint / resume ----
     checkpoint_dir: str = "/data/reconix/checkpoints"  # MUST be shared storage (NFS/HDFS/S3/ADLS/GCS)
+    # ---- uploads from the console
+    upload_dir: str = "/data/reconix/uploads"  # "Reconix server" destination; shared storage when Spark runs elsewhere
+    upload_max_mb_local: int = 100  # size limit for files kept on the Reconix server
+    upload_max_mb: int = 2048  # size limit for files sent to object storage or loaded into a database
+    upload_jdbc_batch_rows: int = 5000
     checkpoint_retention_days: int = 7
 
     # ---- worker ----

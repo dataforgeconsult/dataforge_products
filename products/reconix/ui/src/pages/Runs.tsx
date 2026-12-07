@@ -113,6 +113,21 @@ export function RunDetail() {
           </div>
         ))}
 
+        {Object.entries(s.consolidated || {}).map(([name, m]: [string, any]) => (
+          <div className="panel" key={`c-${name}`}>
+            <div className="panel-head"><h2>{name}: all sources</h2><span className="muted small">{fmtNum(m.anchor_records)} left records · {fmtPct(m.all_matched_rate)} matched in every required source</span></div>
+            <div className="grid4">
+              {[["Matched everywhere", m.all_matched], ["Partly matched", m.partial], ["Field differences", m.mismatched], ["Not found", m.unmatched]].map(([k, v]: any) =>
+                <div key={k}><div className="muted small">{k}</div><b>{fmtNum(v)}</b></div>)}
+            </div>
+            <table className="t" style={{ marginTop: 12 }}>
+              <thead><tr><th>Source</th><th className="num">Matched</th><th className="num">Mismatched</th><th className="num">Missing</th><th className="num">Duplicate</th><th className="num">Not expected</th></tr></thead>
+              <tbody>{(m.sources || []).map((src: string) => { const b = m.by_source?.[src] || {}; return (
+                <tr key={src}><td>{src}</td><td className="num">{fmtNum(b.MATCHED || 0)}</td><td className="num">{fmtNum(b.MISMATCHED || 0)}</td><td className="num">{fmtNum(b.FORWARD_UNMATCHED || 0)}</td><td className="num">{fmtNum(b.DUPLICATE_LEFT || 0)}</td><td className="num">{fmtNum(b.NOT_APPLICABLE || 0)}</td></tr>); })}</tbody>
+            </table>
+          </div>
+        ))}
+
         {Object.keys(s.datasets || {}).length > 0 && (
           <div className="panel"><h2>Sources read</h2>
             <table className="t"><thead><tr><th>Source</th><th className="num">Rows</th><th className="num">Time</th></tr></thead>

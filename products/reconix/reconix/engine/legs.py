@@ -5,6 +5,9 @@ Matching model
   * Fallback rules: leg.match_rules - each rule = AND of its keys [+ condition]; rules are OR-ed as a waterfall:
                     records unmatched after rule N are tried with rule N+1. Within a fallback pass a pair is only
                     accepted when it is unique on BOTH sides (ambiguous pairs fall through to the next rule).
+  * Fuzzy         : compare fields of type "fuzzy" agree when text similarity >= fuzzy_threshold; rule conditions can
+                    use fuzzy_score(l.a, r.b); a rule with best_match pairs each record with its highest-scoring
+                    candidate (one-to-one) instead of skipping ambiguous ones.
   * Compare       : each compare field yields a boolean; leg.compare_logic (e.g. "amount AND (date OR value_date)")
                     decides MATCHED vs MISMATCHED (default: all fields must agree). mismatch_fields always lists
                     every field that differed, for investigation.
@@ -94,6 +97,9 @@ def _compare_expr(cf: CompareField):
     elif cf.type == "boolean":
         l, r = l.cast("boolean"), r.cast("boolean")
         eq = l == r
+    elif cf.type == "fuzzy":
+        l, r = l.cast("string"), r.cast("string")
+        eq = F.expr(f"fuzzy_score(`L__{cf.left}`, `R__{cf.right}`, '{cf.fuzzy_method}')") >= F.lit(cf.fuzzy_threshold)
     else:
         l, r = l.cast("string"), r.cast("string")
         if cf.trim:
@@ -109,6 +115,20 @@ def _rule_keys(leg: LegConfig) -> list[tuple[str, list[KeyMapping], Optional[str
     rules = [("primary", leg.keys, leg.join_condition)]
     rules += [(r.name, r.keys, r.condition) for r in leg.match_rules]
     return rules
+
+
+def _score_expr(rule):
+    """Ranking expression for best_match: the rule's score, else the sum of fuzzy_score(...) terms in its condition."""
+    from pyspark.sql import functions as F
+
+    from ..fuzzy import score_terms
+
+    if rule.score:
+        return F.expr(rewrite_lr(rule.score))
+    terms = score_terms(rule.condition)
+    if terms:
+        return F.expr(" + ".join(f"coalesce({rewrite_lr(t)}, 0)" for t in terms))
+    return F.lit(0.0)
 
 
 def _kcol(side: str, rule_idx: int, i: int) -> str:
@@ -151,7 +171,8 @@ def _join_cond(L, R, ri: int, kmaps: list[KeyMapping], extra: Optional[str]):
         c = L[_kcol("L", ri, i)] == R[_kcol("R", ri, i)]
         cond = c if cond is None else cond & c
     if extra:
-        cond = cond & F.expr(rewrite_lr(extra))
+        e = F.expr(rewrite_lr(extra))
+        cond = e if cond is None else cond & e
     return cond
 
 
@@ -159,6 +180,9 @@ def _join_cond(L, R, ri: int, kmaps: list[KeyMapping], extra: Optional[str]):
 def run_leg(spark, leg: LegConfig, left_df, right_df) -> LegResult:
     from pyspark.sql import Window, functions as F
 
+    from ..fuzzy import register_spark
+
+    register_spark(spark)
     L = _prepare_side(left_df, "L", leg)
     R = _prepare_side(right_df, "R", leg)
     lk = [_kcol("L", 0, i) for i in range(len(leg.keys))]
@@ -186,7 +210,14 @@ def run_leg(spark, leg: LegConfig, left_df, right_df) -> LegResult:
             Lj = F.broadcast(remL) if leg.broadcast == "left" else remL
             Rj = F.broadcast(remR) if leg.broadcast == "right" else remR
             p = Lj.join(Rj, _join_cond(Lj, Rj, ri, kmaps, extra), "inner")
-            if ri > 0:  # accept only unambiguous one-to-one pairs in fallback passes
+            rule = leg.match_rules[ri - 1] if ri > 0 else None
+            if rule is not None and rule.best_match:  # best candidate per record, one-to-one
+                p = p.withColumn("__score", _score_expr(rule))
+                p = (p.withColumn("__bl", F.row_number().over(Window.partitionBy("__lid").orderBy(F.desc("__score"), "__rid")))
+                      .filter("__bl = 1")
+                      .withColumn("__br", F.row_number().over(Window.partitionBy("__rid").orderBy(F.desc("__score"), "__lid")))
+                      .filter("__br = 1").drop("__bl", "__br", "__score"))
+            elif ri > 0:  # accept only unambiguous one-to-one pairs in fallback passes
                 p = (p.withColumn("__nl", F.count(F.lit(1)).over(Window.partitionBy("__lid")))
                       .withColumn("__nr", F.count(F.lit(1)).over(Window.partitionBy("__rid")))
                       .filter("__nl = 1 AND __nr = 1").drop("__nl", "__nr"))
@@ -373,3 +404,97 @@ def build_outputs(leg: LegConfig, res: LegResult, ctx: dict[str, Any], column_mo
         "view_forward_unmatched": unprefixed(J.filter(F.col(STATUS) == FWD), "L") if leg.direction != "backward" else None,
         "view_backward_unmatched": unprefixed(J.filter(F.col(STATUS) == BWD), "R") if leg.direction != "forward" else None,
     }
+
+
+# ----------------------------------------------------------------------------- multi-source legs
+ALL_MATCHED, PARTIAL, UNMATCHED, DUPLICATE = "ALL_MATCHED", "PARTIAL", "UNMATCHED", "DUPLICATE"
+NOT_APPLICABLE = "NOT_APPLICABLE"  # the anchor record is outside this source's anchor_filter
+CONSOLIDATED_STATUS = "consolidated_status"
+_PRIORITY = {MATCHED: 0, MISMATCHED: 1, DUP_L: 2, FWD: 3}
+
+
+def _status_col(name: str) -> str:
+    return "status_" + re.sub(r"[^A-Za-z0-9_]", "_", name)
+
+
+def consolidate(leg: LegConfig, pair_results: list[tuple[str, bool, LegResult]]):
+    """One row per anchor (left) record with its status in every source.
+
+    pair_results: (source name, required, result of anchor-vs-source). Anchor records are identified by a hash of
+    all their columns, so the same record lines up across pairs whatever keys each pair used.
+
+    consolidated_status
+        ALL_MATCHED  matched in every required source (sources whose anchor_filter excludes the record don't count)
+        MISMATCHED   found in every required source, but some field differs in at least one
+        PARTIAL      found in some required sources and missing from others
+        UNMATCHED    found in none of the required sources
+        DUPLICATE    the anchor record is duplicated on its keys in at least one comparison
+    """
+    from pyspark.sql import Window, functions as F
+
+    base = pair_results[0][2].result
+    lcols = sorted(c for c in base.columns if c.startswith("L__"))
+    aid = F.sha2(F.to_json(F.struct(*[F.col(f"`{c}`") for c in lcols])), 256)
+    combined = None
+    for src, _req, res in pair_results:
+        st, mf = _status_col(src), "mismatch_" + re.sub(r"[^A-Za-z0-9_]", "_", src)
+        a = res.result.filter(F.col("__L").isNotNull()).select(
+            aid.alias("__aid"), *[F.col(f"`{c}`") for c in lcols], F.col(STATUS).alias(st), F.col("mismatch_fields").alias(mf))
+        if res.dup_left is not None:
+            d = res.dup_left.select(aid.alias("__aid"), *[F.col(f"`{c}`") for c in lcols],
+                                    F.lit(DUP_L).alias(st), F.lit(None).cast("array<string>").alias(mf))
+            a = a.unionByName(d)
+        # one status per anchor record and source (a record can pair with several rows when duplicates are allowed)
+        pr = F.create_map(*[x for k, v in _PRIORITY.items() for x in (F.lit(k), F.lit(v))])
+        a = (a.withColumn("__p", F.coalesce(pr[F.col(st)], F.lit(9)))
+              .withColumn("__rn", F.row_number().over(Window.partitionBy("__aid").orderBy("__p")))
+              .filter("__rn = 1").drop("__rn", "__p"))
+        if combined is None:
+            combined = a
+        else:
+            combined = combined.join(a.drop(*lcols), "__aid", "full_outer")
+    sources = [(s, r) for s, r, _ in pair_results]
+    for s, _ in sources:
+        combined = combined.withColumn(_status_col(s), F.coalesce(F.col(_status_col(s)), F.lit(NOT_APPLICABLE)))
+    req = [_status_col(s) for s, r in sources if r] or [_status_col(sources[0][0])]
+    all_found, any_found = F.lit(True), F.lit(False)
+    for c in req:
+        all_found = all_found & F.col(c).isin(MATCHED, MISMATCHED, NOT_APPLICABLE)
+        any_found = any_found | F.col(c).isin(MATCHED, MISMATCHED)
+    all_matched = F.lit(True)
+    for c in req:
+        all_matched = all_matched & F.col(c).isin(MATCHED, NOT_APPLICABLE)
+    any_dup = F.lit(False)
+    for s, _ in sources:
+        any_dup = any_dup | (F.col(_status_col(s)) == DUP_L)
+    status = (F.when(any_dup, F.lit(DUPLICATE)).when(all_matched, F.lit(ALL_MATCHED))
+              .when(all_found, F.lit(MISMATCHED)).when(any_found, F.lit(PARTIAL)).otherwise(F.lit(UNMATCHED)))
+    missing = F.filter(F.array(*[F.when(F.col(_status_col(s)) == FWD, F.lit(s)) for s, _ in sources]), lambda x: x.isNotNull())
+    mism = F.filter(F.array(*[F.when(F.col(_status_col(s)) == MISMATCHED, F.lit(s)) for s, _ in sources]),
+                    lambda x: x.isNotNull())
+    matched_n = sum((F.col(_status_col(s)) == MATCHED).cast("int") for s, _ in sources)
+    out = combined.select(
+        *[F.col(f"`{c}`").alias(c[3:]) for c in lcols],
+        *[F.col(_status_col(s)) for s, _ in sources],
+        *[F.col("mismatch_" + re.sub(r"[^A-Za-z0-9_]", "_", s)) for s, _ in sources],
+        status.alias(CONSOLIDATED_STATUS), missing.alias("missing_in"), mism.alias("mismatched_in"),
+        matched_n.alias("matched_in_count"))
+    return out
+
+
+def consolidated_metrics(df, sources: list[str]) -> dict[str, Any]:
+    from pyspark.sql import functions as F
+
+    counts = {r[CONSOLIDATED_STATUS]: int(r["n"]) for r in
+              df.groupBy(CONSOLIDATED_STATUS).agg(F.count(F.lit(1)).alias("n")).collect()}
+    total = sum(counts.values())
+    by_source = {}
+    for s in sources:
+        c = _status_col(s)
+        by_source[s] = {r[c]: int(r["n"]) for r in df.groupBy(c).agg(F.count(F.lit(1)).alias("n")).collect()}
+    return {"anchor_records": total, "all_matched": counts.get(ALL_MATCHED, 0), "mismatched": counts.get(MISMATCHED, 0),
+            "partial": counts.get(PARTIAL, 0), "unmatched": counts.get(UNMATCHED, 0),
+            "duplicates": counts.get(DUPLICATE, 0),
+            "exceptions": total - counts.get(ALL_MATCHED, 0),
+            "all_matched_rate": round(counts.get(ALL_MATCHED, 0) / total, 6) if total else None,
+            "sources": sources, "by_source": by_source}

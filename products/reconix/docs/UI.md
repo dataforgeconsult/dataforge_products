@@ -71,3 +71,9 @@ npm run build                                      # type-check + production bui
 
 ## Licence
 **Settings & tools → Licence** shows the installed edition (Evaluation, Essentials, Professional or Enterprise), who it is licensed to, when it expires, each limit with current usage, and which features are included. The sidebar shows the edition under the product name and links here. When a licence is in its grace period, expired or not valid, every page shows a banner. Saving something the edition does not allow (an extra reconciliation, a Kafka source, an Azure connection) shows the reason in the form. See [EDITIONS.md](EDITIONS.md).
+
+## Uploading files and bank statements
+**Data sources → Upload a file** takes a data extract or a bank statement. Choose where it is kept: the Reconix server (up to the configured size), a file storage connection (bucket and folder), or a database table (create, replace or append). The new source appears with its columns and a sample. For statements, tick *This is a bank statement*, set the date range, money in/out, amount range, words to keep or leave out and an optional fuzzy search, and **Preview transactions** before uploading. A statement source can be previewed again later with different filters from its editor.
+
+## Fuzzy matching and extra sources in a leg
+In a leg, a compare field can be *fuzzy text* (with a method and a similarity threshold; **Try** shows the score for two sample values). Fallback rules accept `fuzzy_score(l.col, r.col)` in their condition and a *pair with the closest record* option. **More sources for the same left records** adds further sources to the leg, each with its own keys and checks; the run page then shows, per leg, how many left records matched in every source, in some, or in none. See [SOURCES_AND_STATEMENTS.md](SOURCES_AND_STATEMENTS.md).

@@ -43,7 +43,8 @@ kind: Ingress
 metadata:
   name: reconix-api
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: 25m      # FRD uploads
+    nginx.ingress.kubernetes.io/proxy-body-size: 2100m    # file uploads (RECONIX_UPLOAD_MAX_MB) and FRDs
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600" # AI calls + live run event streams (SSE)
     nginx.ingress.kubernetes.io/proxy-buffering: "off"     # SSE: deliver run events immediately
 spec:

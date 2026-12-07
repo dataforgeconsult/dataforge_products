@@ -151,6 +151,8 @@ DATASET_CONNECTORS = [
     {"connector": "gcs", "label": "Google Cloud Storage files", "connection_types": ["gcs"]},
     {"connector": "hdfs", "label": "HDFS files", "connection_types": ["hdfs"]},
     {"connector": "file", "label": "Local / NFS files", "connection_types": ["local"]},
+    {"connector": "bank_statement", "label": "Bank statement (PDF, Word, CSV, Excel, MT940, CAMT.053, OFX)",
+     "connection_types": ["s3", "storagegrid", "minio", "azure", "gcs", "hdfs", "local"], "connection_optional": True},
     {"connector": "kafka", "label": "Kafka topic", "connection_types": ["kafka"]},
     {"connector": "mongodb", "label": "MongoDB collection", "connection_types": ["mongodb"]},
     {"connector": "http", "label": "REST API", "connection_types": ["http"]},

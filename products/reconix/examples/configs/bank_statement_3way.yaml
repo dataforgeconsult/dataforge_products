@@ -1,0 +1,94 @@
+# Bank statement reconciliation across three sources in ONE leg:
+#   anchor  = the bank statement (a PDF as the bank sends it), credits only
+#   right   = the company's receipts ledger (ERP export)            matched on amount + date window + fuzzy narration
+#   + gateway = the payment gateway's settlement report             matched on the batch number in the narration
+# The consolidated result shows, for every statement credit, whether it is in the ledger, in the gateway report, or both.
+recon_id: collections_bank_statement
+name: Collections - bank statement vs ledger vs gateway
+description: >
+  Reads November's bank statement PDF, keeps credits (filters applied while reading), and reconciles each credit
+  against the receipts ledger and, for card settlements, the payment gateway report.
+owner: finance-ops@lagoontraders.example
+tags: [bank-statement, collections, fuzzy, three-way]
+
+parameters:
+  data_dir: ./examples/data/statements
+  out_dir: /tmp/reconix-out
+  period_from: "2026-11-01"
+  period_to: "2026-11-30"
+
+datasets:
+  # 1. The bank statement, parsed from PDF. Filters run while reading: November credits, no bank charges.
+  - name: statement
+    connector: bank_statement
+    path: "{{ data_dir }}/statement.pdf"
+    statement:
+      account: "0123456789"
+      currency: NGN
+      date_from: "{{ period_from }}"
+      date_to: "{{ period_to }}"
+      direction: credit
+      exclude: ["CHARGES", "COMM ON TURNOVER"]
+    derived_columns:
+      gateway_batch: "regexp_extract(description, 'GATEWAY BATCH ([0-9]+)', 1)"
+
+  # 2. Receipts ledger from the ERP
+  - name: ledger
+    connector: file
+    format: csv
+    path: "{{ data_dir }}/ledger.csv"
+    schema: "receipt_id STRING, receipt_date DATE, narrative STRING, amount DECIMAL(20,2), invoice_ref STRING"
+
+  # 3. Payment gateway settlement report
+  - name: gateway
+    connector: file
+    format: csv
+    path: "{{ data_dir }}/gateway.csv"
+    schema: "batch_id STRING, settlement_date DATE, net_amount DECIMAL(20,2), status STRING"
+
+legs:
+  - name: collections
+    description: Statement credits vs the receipts ledger and the gateway report
+    left: statement
+    right: ledger
+    right_name: ledger
+    direction: both
+    # Primary rule: same amount on the same day
+    keys:
+      - { left: amount, right: amount, cast: "decimal(20,2)" }
+    join_condition: "l.txn_date = r.receipt_date"
+    match_rules:
+      # Fallback: amount agrees, date within 3 days, narrations look alike (fuzzy); best candidate wins
+      - name: fuzzy_narration
+        keys:
+          - { left: amount, right: amount, cast: "decimal(20,2)" }
+        condition: "abs(datediff(l.txn_date, r.receipt_date)) <= 3 AND fuzzy_score(l.description, r.narrative) >= 0.6"
+        best_match: true
+    compare:
+      - { name: narration, left: description, right: narrative, type: fuzzy, fuzzy_method: token_set, fuzzy_threshold: 0.6 }
+    amount_left: amount
+    amount_right: amount
+    additional_sources:
+      - name: gateway
+        dataset: gateway
+        keys:
+          - { left: gateway_batch, right: batch_id }
+        compare:
+          - { name: amount, left: amount, right: net_amount, type: numeric, tolerance: 0.01 }
+        direction: both
+        filter: "status = 'SETTLED'"
+        anchor_filter: "gateway_batch <> ''"   # only card settlements are expected in the gateway report
+        amount: net_amount
+    output:
+      consolidated:
+        connector: file
+        format: csv
+        path: "{{ out_dir }}/{{ recon_id }}/{{ run_id }}/consolidated"
+        mode: overwrite
+        options: { header: "true" }
+      exceptions:
+        connector: file
+        format: csv
+        path: "{{ out_dir }}/{{ recon_id }}/{{ run_id }}/{{ leg }}_exceptions"
+        mode: overwrite
+        options: { header: "true" }

@@ -14,6 +14,9 @@ data:
   RECONIX_SPARK_DRIVER_PORT: "7078"
   RECONIX_SPARK_BLOCK_MANAGER_PORT: "7079"
   RECONIX_CHECKPOINT_DIR: /data/reconix/checkpoints        # or s3a://bucket/reconix/checkpoints
+  RECONIX_UPLOAD_DIR: /data/reconix/uploads                # console uploads kept on the server (same shared volume)
+  RECONIX_UPLOAD_MAX_MB_LOCAL: "100"
+  RECONIX_UPLOAD_MAX_MB: "2048"
   RECONIX_WORKER_CONCURRENCY: "1"                          # 1 run per pod -> fixed driver ports; scale pods instead
   RECONIX_KAFKA_ENABLED: "true"
   RECONIX_KAFKA_BOOTSTRAP_SERVERS: kafka-bootstrap.kafka.svc:9092

@@ -231,6 +231,7 @@ class ObjectStore:
     def list(self, bucket: str, prefix: str) -> tuple[list[str], list[dict]]: raise NotImplementedError
     def size(self, bucket: str, key: str) -> int: raise NotImplementedError
     def read(self, bucket: str, key: str, start: int, end: int) -> bytes: raise NotImplementedError
+    def write(self, bucket: str, key: str, fileobj, size: int) -> None: raise NotImplementedError
 
     def all_objects(self, bucket: str, prefix: str, limit: int = 2000) -> list[dict]:
         out, stack = [], [prefix]
@@ -284,6 +285,9 @@ class S3Store(ObjectStore):
     def read(self, bucket, key, start, end):
         return self.c.get_object(Bucket=bucket, Key=key, Range=f"bytes={start}-{end}")["Body"].read()
 
+    def write(self, bucket, key, fileobj, size):
+        self.c.upload_fileobj(fileobj, bucket, key)  # multipart above 8 MB
+
 
 class AzureStore(ObjectStore):
     scheme = "abfss"
@@ -328,6 +332,9 @@ class AzureStore(ObjectStore):
     def read(self, bucket, key, start, end):
         return self.c.get_blob_client(bucket, key).download_blob(offset=start, length=end - start + 1).readall()
 
+    def write(self, bucket, key, fileobj, size):
+        self.c.get_blob_client(bucket, key).upload_blob(fileobj, length=size, overwrite=True, max_concurrency=4)
+
 
 class GCSStore(ObjectStore):
     scheme = "gs"
@@ -365,6 +372,9 @@ class GCSStore(ObjectStore):
 
     def read(self, bucket, key, start, end):
         return self.c.bucket(bucket).blob(key).download_as_bytes(start=start, end=end)
+
+    def write(self, bucket, key, fileobj, size):
+        self.c.bucket(bucket).blob(key).upload_from_file(fileobj, size=size, timeout=max(self.timeout, 300))
 
 
 class LocalStore(ObjectStore):
@@ -405,6 +415,15 @@ class LocalStore(ObjectStore):
             f.seek(start)
             return f.read(end - start + 1)
 
+    def write(self, bucket, key, fileobj, size):
+        import shutil
+
+        p = self._p(key)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + ".part", "wb") as out:
+            shutil.copyfileobj(fileobj, out, 1024 * 1024)
+        os.replace(p + ".part", p)
+
 
 class HDFSStore(ObjectStore):
     scheme = "hdfs"
@@ -438,6 +457,13 @@ class HDFSStore(ObjectStore):
 
     def read(self, bucket, key, start, end):
         return self._op(key, "OPEN", offset=start, length=end - start + 1).content
+
+    def write(self, bucket, key, fileobj, size):
+        url = f"{self.base}/{key.lstrip('/')}"
+        r = self.h.put(url, params={"op": "CREATE", "overwrite": "true", "user.name": self.user}, follow_redirects=False)
+        target = r.headers.get("location") or url
+        r2 = self.h.put(target, content=fileobj.read(), headers={"Content-Type": "application/octet-stream"})
+        r2.raise_for_status()
 
 
 def object_store(spec: dict[str, Any], timeout: int) -> ObjectStore:

@@ -212,6 +212,10 @@ column_formats:
 
 ---
 
+### 3.3 Bank statements and uploaded files
+
+`connector: bank_statement` reads PDF, Word, CSV, Excel, MT940, camt.053 and OFX statements into transaction rows; `statement:` holds reading options and filters (dates, credit/debit, amount range, include/exclude, fuzzy search). Files uploaded from the console become ordinary sources (`file`, an object-store connector or `jdbc`). See [SOURCES_AND_STATEMENTS.md](SOURCES_AND_STATEMENTS.md).
+
 ## 4. Stage order (`pipeline`)
 
 By default all datasets run in the declared order, followed by all legs in the declared order. A dataset that reads a **leg's** output view needs an explicit order:
@@ -309,6 +313,14 @@ Compare field options:
 | `time_tolerance_seconds` | timestamp | Allowed difference |
 | `trim`, `case_insensitive` | string | Normalisation |
 | `null_equals_null` | all | Both null counts as equal (default true). One null is never equal |
+
+### 5.2b Fuzzy matching and more than two sources
+
+* Compare fields accept `type: fuzzy` with `fuzzy_method` (`token_set`, `levenshtein`, `jaro_winkler`, `partial`) and `fuzzy_threshold` (0..1).
+* `fuzzy_score(a, b [, method])` can be used in any condition; fallback rules accept `best_match: true` (and an optional `score` expression) to pair each record with its closest candidate. Rules may omit `keys` when they have a `condition`.
+* `additional_sources` compares the leg's left records with further sources; each has `name`, `dataset`, `keys`, optional `match_rules`, `compare`, `compare_logic`, `direction`, `filter`, `anchor_filter`, `amount` and `required`. Outputs gain `consolidated` and `consolidated_exceptions`.
+
+Details and examples: [SOURCES_AND_STATEMENTS.md](SOURCES_AND_STATEMENTS.md).
 
 ### 5.3 Statuses
 

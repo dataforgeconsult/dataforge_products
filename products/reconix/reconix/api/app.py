@@ -14,7 +14,7 @@ from ..settings import get_settings
 from ..store import repository as repo
 from ..store.db import get_engine, init_db
 from .deps import require_api_key
-from .routers import ai, connections, recons, runs, schedules, tools
+from .routers import ai, connections, recons, runs, schedules, tools, uploads
 
 log = logging.getLogger(__name__)
 RUNS_GAUGE = Gauge("reconix_runs", "Runs by status", ["status"])
@@ -27,7 +27,7 @@ app = FastAPI(
 _s = get_settings()
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in _s.cors_origins.split(",")],
                    allow_methods=["*"], allow_headers=["*"])
-for r in (recons.router, runs.router, schedules.router, connections.router, ai.router, tools.router):
+for r in (recons.router, runs.router, schedules.router, connections.router, ai.router, tools.router, uploads.router):
     app.include_router(r)
 
 

@@ -48,7 +48,7 @@ PUBLIC_KEY_B64 = "JQ+FgFAoaoLgiU8kH/hOpkBXWs/G+iagJ9MmF95/MrI="
 GRACE_DAYS = 30
 UNLIMITED = None
 
-ESSENTIAL_CONNECTORS = ["jdbc", "file", "tempview", "sql", "s3", "storagegrid", "minio", "hdfs"]
+ESSENTIAL_CONNECTORS = ["jdbc", "file", "tempview", "sql", "s3", "storagegrid", "minio", "hdfs", "bank_statement"]
 ESSENTIAL_SINKS = ["jdbc", "file", "tempview", "console", "s3", "storagegrid", "minio", "hdfs"]
 ESSENTIAL_CONNECTIONS = ["postgres", "mysql", "sqlserver", "oracle", "db2", "sqlite", "jdbc",
                          "s3", "storagegrid", "minio", "hdfs", "local"]
@@ -87,7 +87,7 @@ EDITIONS: dict[str, dict[str, Any]] = {
                    "Kafka events and SSH launch.",
         "limits": {"active_recons": 75, "legs_per_recon": 12, "schedules": 200, "concurrent_runs": 8},
         "connectors": [c for c in ["jdbc", "file", "table", "tempview", "sql", "kafka", "spark_format", "http", "s3",
-                                   "storagegrid", "minio", "azure", "gcs", "hdfs", "mongodb"]],
+                                   "storagegrid", "minio", "azure", "gcs", "hdfs", "mongodb", "bank_statement"]],
         "sinks": ["jdbc", "file", "table", "kafka", "tempview", "console", "spark_format", "s3", "storagegrid", "minio",
                   "azure", "gcs", "hdfs", "mongodb"],
         "connection_types": ALL,
@@ -314,7 +314,7 @@ def check_recon(cfg: Any, active_after_save: int, lic: Optional[License] = None)
     lic = lic or current()
     require_writable(lic)
     _over(lic, "active_recons", active_after_save)
-    _over(lic, "legs_per_recon", len(cfg.legs))
+    _over(lic, "legs_per_recon", sum(len(l.pairs()) for l in cfg.legs))  # each extra source counts as a comparison
     for d in cfg.datasets:
         c = getattr(d.connector, "value", d.connector)
         if not lic.allows_connector(c):

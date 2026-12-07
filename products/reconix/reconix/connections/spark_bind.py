@@ -23,7 +23,8 @@ JDBC_DRIVERS = {
 }
 OBJECT_CONNECTORS = {"s3": ("s3", "storagegrid", "minio"), "storagegrid": ("storagegrid", "s3", "minio"),
                      "minio": ("minio", "s3", "storagegrid"), "azure": ("azure",), "gcs": ("gcs",),
-                     "hdfs": ("hdfs",), "file": ("local",)}
+                     "hdfs": ("hdfs",), "file": ("local",),
+                     "bank_statement": ("s3", "storagegrid", "minio", "azure", "gcs", "hdfs", "local")}
 
 
 def _props(text: Optional[str]) -> dict[str, str]:
@@ -196,7 +197,7 @@ def bind_dataset(spark, ds):
         _apply_hadoop(spark, hadoop_conf(conn, bucket))
         paths = ds.path if isinstance(ds.path, list) else [ds.path]
         uris = [object_uri(conn, bucket, p) for p in paths]
-        upd.update(connector="file", path=uris if len(uris) > 1 else uris[0])
+        upd.update(connector="bank_statement" if c == "bank_statement" else "file", path=uris if len(uris) > 1 else uris[0])
     elif t == "kafka":
         opts = {**kafka_options(conn), **ds.options}
         if ds.topic:

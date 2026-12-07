@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { Page } from "../components/Page";
 import { ColumnsPreview, ConnectionPicker, ObjectPathPicker, SqlTablePicker, useCatalog, useDiscover } from "../components/connections";
 import { Combo, Field, KeyValues, Seg, Spinner, TagInput, errText, useToast } from "../components/ui";
+import { COMPARE_TYPES, FUZZY_METHODS, FuzzyTester, StatementOptions, StoredStatementPreview, UploadSourceModal } from "../components/sources";
 
 // ============================================================ helpers
 type Col = { name: string; type?: string };
@@ -26,6 +27,10 @@ const SINK_CATEGORIES = [
   { k: "mismatched", label: "Mismatched" },
   { k: "duplicates", label: "Duplicates" },
   { k: "matched", label: "Matched pairs" },
+];
+const CONSOLIDATED_SINKS = [
+  { k: "consolidated", label: "Consolidated (every anchor record, status in each source)" },
+  { k: "consolidated_exceptions", label: "Consolidated exceptions (not matched everywhere)" },
 ];
 const NEW_RECON = {
   recon_id: "", name: "", description: "", owner: "", tags: [],
@@ -110,6 +115,7 @@ export default function Wizard() {
     for (const l of legs) {
       if (src === `${l.name}_forward_unmatched`) return sourceColumns(l.left);
       if (src === `${l.name}_backward_unmatched`) return sourceColumns(l.right);
+      if (src === `${l.name}_consolidated_exceptions` || src === `${l.name}_consolidated`) return sourceColumns(l.left);
     }
     return [];
   }, [datasets, legs, cols]);
@@ -117,7 +123,7 @@ export default function Wizard() {
   // fetch columns for every dataset once connections are known
   useEffect(() => {
     if (!draft) return;
-    datasets.forEach((d) => { if (d.name && !cols[d.name] && (d.connection || d.connector === "tempview")) loadCols(d.name); });
+    datasets.forEach((d) => { if (d.name && !cols[d.name] && (d.connection || d.connector === "tempview" || d.connector === "bank_statement")) loadCols(d.name); });
   }, [draft?.datasets?.length, Object.keys(connTypes).length]); // eslint-disable-line
 
   if (!draft || !cat) return <Page title={editing ? `Edit ${id}` : "Onboard reconciliation"}><Spinner /></Page>;
@@ -240,6 +246,7 @@ function Variables({ draft, set }: any) {
 // ============================================================ step: datasets
 function Datasets({ draft, set, cat, connTypes, refreshConns, cols, loadCols }: any) {
   const [open, setOpen] = useState<number>(draft.datasets.length ? -1 : 0);
+  const [uploading, setUploading] = useState(false);
   const ds: any[] = draft.datasets;
   const add = () => {
     const name = `source_${ds.length + 1}`;
@@ -249,8 +256,11 @@ function Datasets({ draft, set, cat, connTypes, refreshConns, cols, loadCols }: 
   return (
     <>
       <div className="panel">
-        <div className="panel-head"><h2>Data sources</h2><button className="btn primary" onClick={add}>Add data source</button></div>
-        <p className="muted">Each source is read once per run, kept in memory, and registered as a view that later sources and legs can use.</p>
+        <div className="panel-head"><h2>Data sources</h2>
+          <div className="row"><button className="btn" onClick={() => setUploading(true)}>Upload a file</button><button className="btn primary" onClick={add}>Add data source</button></div></div>
+        <p className="muted">Each source is read once per run, kept in memory, and registered as a view that later sources and legs can use. Upload a file (a data extract or a bank statement) to keep it on the Reconix server, in file storage or in a database table and use it straight away.</p>
+        {uploading && <UploadSourceModal existing={ds.map((d) => d.name)} onClose={() => setUploading(false)}
+          onDone={(dataset) => { refreshConns(); set({ datasets: [...ds, { persist: "MEMORY_AND_DISK", ...dataset }] }); setOpen(ds.length); }} />}
         {ds.length === 0 && <div className="empty"><h3>No data sources yet</h3><p>Add the systems you are reconciling, for example the switch database and the core-banking extract.</p></div>}
       </div>
       {ds.map((d, i) => (
@@ -285,7 +295,7 @@ function DatasetEditor({ d, onChange, cat, connType, refreshConns, others, colSt
   const isObj = OBJECT_CONNECTORS.includes(d.connector);
   // auto-load columns when the location changes
   const sig = JSON.stringify([d.connection, d.table, d.query, d.path, d.bucket, d.format, d.topic, d.database, d.options?.delimiter]);
-  useEffect(() => { const t = setTimeout(() => { if (d.connection && (d.table || d.query || d.path || d.topic)) loadCols(); }, 600); return () => clearTimeout(t); }, [sig]); // eslint-disable-line
+  useEffect(() => { const t = setTimeout(() => { if ((d.connection || d.connector === "bank_statement") && (d.table || d.query || d.path || d.topic)) loadCols(); }, 600); return () => clearTimeout(t); }, [sig, JSON.stringify(d.derived_columns)]); // eslint-disable-line
   const kafkaTopics = useDiscover(d.connector === "kafka" ? d.connection : undefined, "topics", {});
   const mongoDbs = useDiscover(d.connector === "mongodb" ? d.connection : undefined, "databases", {});
   const mongoCols = useDiscover(d.connector === "mongodb" ? d.connection : undefined, "tables", { database: d.database }, !!d.database);
@@ -302,11 +312,27 @@ function DatasetEditor({ d, onChange, cat, connType, refreshConns, others, colSt
           </select>
         </Field>
         {dc.connection_types?.length > 0 && (
-          <Field label="Connection" required className="wide">
+          <Field label={dc.connection_optional ? "Where the statement is stored" : "Connection"} required={!dc.connection_optional} className="wide"
+            help={dc.connection_optional ? "A file storage connection, or none for a file on the Reconix server (uploaded files)" : undefined}>
             <ConnectionPicker types={dc.connection_types} value={d.connection} onChange={(n) => { refreshConns(); c({ connection: n || undefined }); }} />
           </Field>
         )}
       </div>
+      {d.connector === "bank_statement" && (
+        <div className="sub">
+          {d.connection && connType ? (
+            <ObjectPathPicker connection={d.connection} connType={connType} bucket={d.bucket} path={Array.isArray(d.path) ? d.path[0] : d.path || ""}
+              onChange={(bucket, path) => c({ bucket, path })} />
+          ) : (
+            <Field label="Statement file or folder" required help="Path on the Reconix server or shared storage, e.g. file:///data/reconix/uploads/…/statement.pdf. Folders read every statement in them; variables such as {{ file_tag }} are allowed.">
+              <input className="code" value={Array.isArray(d.path) ? d.path.join(", ") : d.path || ""} onChange={(e) => c({ path: e.target.value })} />
+            </Field>
+          )}
+          <h3 style={{ marginTop: 14 }}>Which transactions to read</h3>
+          <StatementOptions value={d.statement} onChange={(statement) => c({ statement })} />
+          <div style={{ marginTop: 12 }}><StoredStatementPreview d={d} /></div>
+        </div>
+      )}
 
       {/* ---------- location */}
       {d.connector === "jdbc" && d.connection && connType && (
@@ -454,6 +480,7 @@ function Legs({ draft, set, sourceColumns, cat }: any) {
     ...legs.slice(0, i).flatMap((l: any) => [
       ...(l.direction !== "backward" ? [{ value: `${l.name}_forward_unmatched`, hint: `${l.name}: left only` }] : []),
       ...(l.direction !== "forward" ? [{ value: `${l.name}_backward_unmatched`, hint: `${l.name}: right only` }] : []),
+      ...((l.additional_sources || []).length ? [{ value: `${l.name}_consolidated_exceptions`, hint: `${l.name}: not matched in every source` }] : []),
     ]),
   ];
   const add = () => {
@@ -465,13 +492,13 @@ function Legs({ draft, set, sourceColumns, cat }: any) {
     <>
       <div className="panel">
         <div className="panel-head"><h2>Matching legs</h2><button className="btn primary" onClick={add} disabled={draft.datasets.length < 1}>Add leg</button></div>
-        <p className="muted">A leg compares two sources. Later legs can take the unmatched records of earlier legs, for example switch items missing in core banking checked against the scheme file.</p>
+        <p className="muted">A leg compares a left source with one or more others. Later legs can take the unmatched records of earlier legs, for example switch items missing in core banking checked against the scheme file.</p>
         {draft.datasets.length < 1 && <div className="notice info">Add data sources first.</div>}
       </div>
       {legs.map((l, i) => (
         <div className="item" key={i}>
           <div className="item-head" onClick={() => setOpen(open === i ? -1 : i)}>
-            <span className="name">{l.name}</span><span className="muted small">{l.left} ⇄ {l.right} · {l.direction}</span><span className="spacer" />
+            <span className="name">{l.name}</span><span className="muted small">{l.left} ⇄ {[l.right, ...(l.additional_sources || []).map((x: any) => x.dataset || x.name)].join(" + ")} · {l.direction}</span><span className="spacer" />
             <button className="btn ghost sm" onClick={(e) => { e.stopPropagation(); if (confirm(`Remove ${l.name}?`)) set({ legs: del(legs, i) }); }}>Remove</button>
           </div>
           {open === i && <div className="item-body"><LegEditor l={l} onChange={(x: any) => set({ legs: upd(legs, i, x) })} sources={sourcesBefore(i)} sourceColumns={sourceColumns} cat={cat} /></div>}
@@ -481,21 +508,79 @@ function Legs({ draft, set, sourceColumns, cat }: any) {
   );
 }
 
-function KeyRows({ keys, onChange, lcols, rcols }: any) {
+function KeyRows({ keys, onChange, lcols, rcols, allowEmpty, leftLabel = "Left column", rightLabel = "Right column" }: any) {
   return (
     <>
       {keys.map((k: any, i: number) => (
         <div key={i} className="rowedit" style={{ gridTemplateColumns: "1fr 1fr auto auto auto" }}>
-          <Field label={i === 0 ? "Left column" : undefined}><Combo value={k.left || ""} options={lcols} onChange={(v) => onChange(upd(keys, i, { ...k, left: v }))} placeholder="rrn" /></Field>
-          <Field label={i === 0 ? "Right column" : undefined}><Combo value={k.right || ""} options={rcols} onChange={(v) => onChange(upd(keys, i, { ...k, right: v }))} placeholder="ref_no" /></Field>
+          <Field label={i === 0 ? leftLabel : undefined}><Combo value={k.left || ""} options={lcols} onChange={(v) => onChange(upd(keys, i, { ...k, left: v }))} placeholder="rrn" /></Field>
+          <Field label={i === 0 ? rightLabel : undefined}><Combo value={k.right || ""} options={rcols} onChange={(v) => onChange(upd(keys, i, { ...k, right: v }))} placeholder="ref_no" /></Field>
           <label className="check small"><input type="checkbox" checked={!!k.case_insensitive} onChange={(e) => onChange(upd(keys, i, { ...k, case_insensitive: e.target.checked }))} />Ignore case</label>
           <select value={k.cast || ""} onChange={(e) => onChange(upd(keys, i, { ...k, cast: e.target.value || undefined }))} aria-label="Compare as">
             <option value="">As text</option><option value="bigint">As number</option><option value="decimal(18,2)">As amount</option><option value="date">As date</option></select>
-          <button className="btn ghost sm" onClick={() => onChange(del(keys, i))} disabled={keys.length === 1}>Remove</button>
+          <button className="btn ghost sm" onClick={() => onChange(del(keys, i))} disabled={keys.length === 1 && !allowEmpty}>Remove</button>
         </div>
       ))}
       <button className="btn sm" onClick={() => onChange([...keys, { left: "", right: "" }])}>Add key column (AND)</button>
     </>
+  );
+}
+
+function CompareRows({ list, onChange, lcols, rcols, leftLabel = "Left column", rightLabel = "Right column" }: any) {
+  const [testing, setTesting] = useState<number>(-1);
+  const u = (i: number, p: any) => onChange(upd(list, i, { ...list[i], ...p }));
+  const num = (v: string) => (v === "" ? undefined : Number(v));
+  return (
+    <>
+      {list.map((f: any, i: number) => (
+        <React.Fragment key={i}>
+          <div className="rowedit" style={{ gridTemplateColumns: "130px 1fr 1fr 120px 150px 110px auto" }}>
+            <Field label={i === 0 ? "Name" : undefined}><input value={f.name || ""} placeholder={f.left} onChange={(e) => u(i, { name: ident(e.target.value) || undefined })} /></Field>
+            <Field label={i === 0 ? leftLabel : undefined}><Combo value={f.left || ""} options={lcols} onChange={(v) => u(i, { left: v })} /></Field>
+            <Field label={i === 0 ? rightLabel : undefined}><Combo value={f.right || ""} options={rcols} onChange={(v) => u(i, { right: v })} /></Field>
+            <Field label={i === 0 ? "Compare as" : undefined}><select value={f.type || "string"} onChange={(e) => u(i, { type: e.target.value })}>{COMPARE_TYPES.map((t) => <option key={t} value={t}>{t === "fuzzy" ? "fuzzy text" : t}</option>)}</select></Field>
+            <Field label={i === 0 ? "Tolerance / method" : undefined}>{f.type === "numeric" ? <input type="number" step="any" value={f.tolerance ?? ""} placeholder="0.01" onChange={(e) => u(i, { tolerance: num(e.target.value) })} />
+              : f.type === "timestamp" ? <input type="number" value={f.time_tolerance_seconds ?? ""} placeholder="seconds" onChange={(e) => u(i, { time_tolerance_seconds: num(e.target.value) })} />
+              : f.type === "fuzzy" ? <select value={f.fuzzy_method || "token_set"} onChange={(e) => u(i, { fuzzy_method: e.target.value })}>{FUZZY_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select>
+              : (f.type || "string") === "string" ? <label className="check small"><input type="checkbox" checked={!!f.case_insensitive} onChange={(e) => u(i, { case_insensitive: e.target.checked })} />Ignore case</label> : <span />}</Field>
+            <Field label={i === 0 ? "Tolerance % / similarity" : undefined}>{f.type === "numeric" ? <input type="number" step="any" value={f.tolerance_pct ?? ""} placeholder="0.0001" onChange={(e) => u(i, { tolerance_pct: num(e.target.value) })} />
+              : f.type === "fuzzy" ? <input type="number" min={0} max={1} step={0.05} value={f.fuzzy_threshold ?? 0.85} onChange={(e) => u(i, { fuzzy_threshold: num(e.target.value) })} aria-label="Similarity threshold" /> : <span />}</Field>
+            <div className="row" style={{ flexWrap: "nowrap" }}>
+              {f.type === "fuzzy" && <button className="btn ghost sm" onClick={() => setTesting(testing === i ? -1 : i)}>Try</button>}
+              <button className="btn ghost sm" onClick={() => onChange(del(list, i))}>Remove</button>
+            </div>
+          </div>
+          {f.type === "fuzzy" && testing === i && <div className="panel" style={{ padding: 10, margin: "4px 0 10px" }}><FuzzyTester method={f.fuzzy_method} threshold={f.fuzzy_threshold ?? 0.85} /></div>}
+        </React.Fragment>
+      ))}
+    </>
+  );
+}
+
+function SourceEditor({ s, onChange, onRemove, sources, lcols, sourceColumns }: any) {
+  const c = (p: any) => onChange({ ...s, ...p });
+  const scols = sourceColumns(s.dataset).map((x: Col) => ({ value: x.name, hint: x.type }));
+  return (
+    <div className="panel" style={{ padding: 12, marginBottom: 10 }}>
+      <div className="form-grid">
+        <Field label="Source name" required help="Used in status columns, e.g. status_gateway"><input value={s.name || ""} onChange={(e) => c({ name: ident(e.target.value) })} /></Field>
+        <Field label="Data" required><Combo value={s.dataset || ""} options={sources} onChange={(v) => c({ dataset: v })} allowFree={false} /></Field>
+        <Field label="Direction"><Seg value={s.direction || "both"} onChange={(direction) => c({ direction })} options={[{ value: "forward", label: "Forward" }, { value: "backward", label: "Backward" }, { value: "both", label: "Both ways" }]} /></Field>
+        <Field label="Required"><label className="check small"><input type="checkbox" checked={s.required !== false} onChange={(e) => c({ required: e.target.checked })} />A record is fully matched only if it is found here too</label></Field>
+      </div>
+      <h3 style={{ marginTop: 10 }}>Match on</h3>
+      <KeyRows keys={s.keys || []} onChange={(keys: any) => c({ keys })} lcols={lcols} rcols={scols} leftLabel="Left (anchor) column" rightLabel={`${s.name || "Source"} column`} />
+      <Field label="Extra match condition (optional)"><input className="code" value={s.join_condition || ""} onChange={(e) => c({ join_condition: e.target.value || undefined })} placeholder="abs(datediff(l.txn_date, r.settle_date)) <= 2" /></Field>
+      <h3 style={{ marginTop: 10 }}>Compare</h3>
+      <CompareRows list={s.compare || []} onChange={(compare: any) => c({ compare })} lcols={lcols} rcols={scols} rightLabel={`${s.name || "Source"} column`} />
+      <button className="btn sm" onClick={() => c({ compare: [...(s.compare || []), { left: "", right: "", type: "string" }] })}>Add field to compare</button>
+      <div className="form-grid" style={{ marginTop: 10 }}>
+        <Field label="Filter on this source"><input className="code" value={s.filter || ""} onChange={(e) => c({ filter: e.target.value || undefined })} placeholder="status = 'SETTLED'" /></Field>
+        <Field label="Only expect these anchor records here" help="Others show NOT_APPLICABLE for this source"><input className="code" value={s.anchor_filter || ""} onChange={(e) => c({ anchor_filter: e.target.value || undefined })} placeholder="channel = 'CARD'" /></Field>
+        <Field label="Amount column"><Combo value={s.amount || ""} options={scols} onChange={(v) => c({ amount: v || undefined })} /></Field>
+      </div>
+      <div className="row"><span className="spacer" /><button className="btn ghost sm" onClick={onRemove}>Remove source</button></div>
+    </div>
   );
 }
 
@@ -535,33 +620,39 @@ function LegEditor({ l, onChange, sources, sourceColumns, cat }: any) {
               <input style={{ maxWidth: 260 }} value={r.name} onChange={(e) => c({ match_rules: upd(l.match_rules, i, { ...r, name: ident(e.target.value) }) })} aria-label="Rule name" />
               <span className="spacer" /><button className="btn ghost sm" onClick={() => c({ match_rules: del(l.match_rules, i) })}>Remove rule</button>
             </div>
-            <KeyRows keys={r.keys} onChange={(keys: any) => c({ match_rules: upd(l.match_rules, i, { ...r, keys }) })} lcols={lcols} rcols={rcols} />
-            <Field label="Rule condition"><input className="code" value={r.condition || ""} onChange={(e) => c({ match_rules: upd(l.match_rules, i, { ...r, condition: e.target.value }) })} placeholder="abs(l.amount - r.amount) <= 1" /></Field>
+            <KeyRows keys={r.keys || []} allowEmpty onChange={(keys: any) => c({ match_rules: upd(l.match_rules, i, { ...r, keys }) })} lcols={lcols} rcols={rcols} />
+            <Field label="Rule condition" help={<>SQL over l.&lt;column&gt; and r.&lt;column&gt;. For fuzzy matching use <code>fuzzy_score(l.narration, r.description) &gt;= 0.8</code></>}>
+              <input className="code" value={r.condition || ""} onChange={(e) => c({ match_rules: upd(l.match_rules, i, { ...r, condition: e.target.value }) })} placeholder="abs(datediff(l.txn_date, r.value_date)) <= 3 AND fuzzy_score(l.description, r.narrative) >= 0.7" />
+            </Field>
+            <label className="check small" style={{ marginTop: 6 }}><input type="checkbox" checked={!!r.best_match} onChange={(e) => c({ match_rules: upd(l.match_rules, i, { ...r, best_match: e.target.checked }) })} />
+              When several records qualify, pair each with its closest one (highest fuzzy score) instead of skipping it</label>
+            {r.best_match && <Field label="Rank candidates by (optional)" help="Default: the fuzzy_score terms in the condition"><input className="code" value={r.score || ""} onChange={(e) => c({ match_rules: upd(l.match_rules, i, { ...r, score: e.target.value || undefined }) })} placeholder="fuzzy_score(l.description, r.narrative)" /></Field>}
           </div>
         ))}
         <button className="btn sm" onClick={() => c({ match_rules: [...(l.match_rules || []), { name: `rule_${(l.match_rules || []).length + 1}`, keys: [{ left: "", right: "" }] }] })}>Add fallback rule (OR)</button>
       </div>
 
       <div className="sub"><h3>Compare these fields on matched records</h3>
-        {(l.compare || []).map((f: any, i: number) => (
-          <div key={i} className="rowedit" style={{ gridTemplateColumns: "130px 1fr 1fr 120px 110px 110px auto" }}>
-            <Field label={i === 0 ? "Name" : undefined}><input value={f.name || ""} placeholder={f.left} onChange={(e) => c({ compare: upd(l.compare, i, { ...f, name: ident(e.target.value) || undefined }) })} /></Field>
-            <Field label={i === 0 ? "Left column" : undefined}><Combo value={f.left || ""} options={lcols} onChange={(v) => c({ compare: upd(l.compare, i, { ...f, left: v }) })} /></Field>
-            <Field label={i === 0 ? "Right column" : undefined}><Combo value={f.right || ""} options={rcols} onChange={(v) => c({ compare: upd(l.compare, i, { ...f, right: v }) })} /></Field>
-            <Field label={i === 0 ? "Compare as" : undefined}><select value={f.type || "string"} onChange={(e) => c({ compare: upd(l.compare, i, { ...f, type: e.target.value }) })}>{["string", "numeric", "date", "timestamp", "boolean"].map((t) => <option key={t}>{t}</option>)}</select></Field>
-            <Field label={i === 0 ? "Tolerance" : undefined}>{f.type === "numeric" ? <input type="number" step="any" value={f.tolerance ?? ""} placeholder="0.01" onChange={(e) => c({ compare: upd(l.compare, i, { ...f, tolerance: e.target.value === "" ? undefined : Number(e.target.value) }) })} />
-              : f.type === "timestamp" ? <input type="number" value={f.time_tolerance_seconds ?? ""} placeholder="seconds" onChange={(e) => c({ compare: upd(l.compare, i, { ...f, time_tolerance_seconds: e.target.value === "" ? undefined : Number(e.target.value) }) })} />
-              : f.type === "string" ? <label className="check small"><input type="checkbox" checked={!!f.case_insensitive} onChange={(e) => c({ compare: upd(l.compare, i, { ...f, case_insensitive: e.target.checked }) })} />Ignore case</label> : <span />}</Field>
-            <Field label={i === 0 ? "Tolerance %" : undefined}>{f.type === "numeric" ? <input type="number" step="any" value={f.tolerance_pct ?? ""} placeholder="0.0001" onChange={(e) => c({ compare: upd(l.compare, i, { ...f, tolerance_pct: e.target.value === "" ? undefined : Number(e.target.value) }) })} /> : <span />}</Field>
-            <button className="btn ghost sm" onClick={() => c({ compare: del(l.compare, i) })}>Remove</button>
-          </div>
-        ))}
+        <CompareRows list={l.compare || []} onChange={(compare: any) => c({ compare })} lcols={lcols} rcols={rcols} />
         <button className="btn sm" onClick={() => c({ compare: [...(l.compare || []), { left: "", right: "", type: "string" }] })}>Add field to compare</button>
         {cmpNames.length > 1 && (
           <Field label="Treat as matched when" help="Combine field names with AND, OR, NOT and brackets. Empty means every field must agree.">
             <input className="code" value={l.compare_logic || ""} onChange={(e) => c({ compare_logic: e.target.value })} placeholder={cmpNames.join(" AND ")} />
             <div className="chips" style={{ marginTop: 6 }}>{[...cmpNames, "AND", "OR", "NOT", "(", ")"].map((n) => <span key={n} className="chip click" onClick={() => c({ compare_logic: `${(l.compare_logic || "").trim()} ${n}`.trim() })}>{n}</span>)}</div>
           </Field>
+        )}
+      </div>
+
+      <div className="sub"><h3>More sources for the same left records</h3>
+        <p className="muted small">Compare the left (anchor) records with more than one source in this leg, for example the bank statement against the ledger and the payment gateway. Each source has its own keys and checks; the consolidated result shows every left record's status in each source.</p>
+        {(l.additional_sources || []).map((s0: any, i: number) => (
+          <SourceEditor key={i} s={s0} sources={sources} lcols={lcols} sourceColumns={sourceColumns}
+            onChange={(x: any) => c({ additional_sources: upd(l.additional_sources, i, x) })}
+            onRemove={() => c({ additional_sources: del(l.additional_sources, i) })} />
+        ))}
+        <button className="btn sm" onClick={() => c({ additional_sources: [...(l.additional_sources || []), { name: `source_${(l.additional_sources || []).length + 3}`, dataset: "", keys: [{ left: "", right: "" }], direction: "both", required: true }] })}>Add another source</button>
+        {(l.additional_sources || []).length > 0 && (
+          <Field label="Name of the right source in the consolidated result"><input value={l.right_name || ""} placeholder={l.right} onChange={(e) => c({ right_name: ident(e.target.value) || undefined })} /></Field>
         )}
       </div>
 
@@ -583,7 +674,7 @@ function LegEditor({ l, onChange, sources, sourceColumns, cat }: any) {
           <TagInput value={out.columns || []} onChange={(columns) => c({ output: { ...out, columns } })} suggestions={outCols} placeholder="All columns" />
         </Field>
         <label className="check small" style={{ marginTop: 8 }}><input type="checkbox" checked={out.include_meta !== false} onChange={(e) => c({ output: { ...out, include_meta: e.target.checked } })} />Include recon, run, leg, date and exception type</label>
-        {SINK_CATEGORIES.map((cat0) => (
+        {[...SINK_CATEGORIES, ...((l.additional_sources || []).length ? CONSOLIDATED_SINKS : [])].map((cat0) => (
           <SinkSlot key={cat0.k} label={cat0.label} value={out[cat0.k]} cat={cat} onChange={(s: any) => c({ output: { ...out, [cat0.k]: s } })} leg={l.name} />
         ))}
       </div>

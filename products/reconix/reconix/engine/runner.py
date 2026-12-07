@@ -35,7 +35,8 @@ from ..store.db import utcnow
 from ..templating import decode_context, deep_render, encode_context, jsonable, resolve_variables
 from .alerts import evaluate_alerts
 from .datasets import build_dataset, finalize_dataset
-from .legs import LegResult, build_outputs, compute_leg_metrics, run_leg
+from .legs import (CONSOLIDATED_STATUS, LegResult, build_outputs, compute_leg_metrics, consolidate,
+                   consolidated_metrics, run_leg)
 
 log = logging.getLogger(__name__)
 SINK_CATEGORIES = ["exceptions", "forward_unmatched", "backward_unmatched", "mismatched", "duplicates", "matched"]
@@ -65,6 +66,7 @@ class ReconRunner:
         self.spark = spark
         self.events = events or EventPublisher(self.s)
         self.leg_results: dict[str, LegResult] = {}
+        self.pair_cfg: dict[str, LegConfig] = {}
         self.stage_metrics: dict[str, dict[str, Any]] = {}
         self.persisted: list[Any] = []
         self._cancel = threading.Event()
@@ -109,8 +111,12 @@ class ReconRunner:
                 plan.append((f"dataset:{name}", "dataset", ds))
             else:
                 leg = self.cfg.leg(name)
-                plan.append((f"leg:{name}", "leg", leg))
-                plan.append((f"sink:{name}", "sink", leg))
+                for pair in leg.pairs():  # anchor vs right, then anchor vs each additional source
+                    self.pair_cfg[pair.name] = pair
+                    plan.append((f"leg:{pair.name}", "leg", pair))
+                    plan.append((f"sink:{pair.name}", "sink", pair))
+                if leg.multi_source:
+                    plan.append((f"consolidate:{name}", "consolidate", leg))
         plan.append(("metrics", "metrics", None))
         plan.append(("notify", "notify", None))
         return plan
@@ -224,6 +230,36 @@ class ReconRunner:
             written[cat] = sink_r.path or sink_r.table or sink_r.topic or sink_r.tempview or sink_r.connector.value
         return {"written": written}
 
+    def _consolidate_stage(self, name: str, leg: LegConfig, write: bool = True) -> dict[str, Any]:
+        """Line up every comparison of a multi-source leg on the anchor records; register views, write sinks."""
+        pairs = leg.pairs()
+        req = [True] + [s.required for s in leg.additional_sources]
+        inputs = [(src, r, self.leg_results[p.name]) for src, r, p in zip(leg.source_names(), req, pairs)]
+        df = self._persist(consolidate(leg, inputs))
+        from pyspark.sql import functions as F
+
+        exc = df.filter(F.col(CONSOLIDATED_STATUS) != "ALL_MATCHED")
+        if leg.register_views:
+            df.createOrReplaceTempView(f"{leg.name}_consolidated")
+            exc.createOrReplaceTempView(f"{leg.name}_consolidated_exceptions")
+        m = consolidated_metrics(df, leg.source_names())
+        if write:
+            output: OutputConfig = leg.output if self._has_sink(leg.output) else self.cfg.default_output
+            meta = [F.lit(self.ctx["recon_id"]).alias("recon_id"), F.lit(self.ctx["run_id"]).alias("run_id"),
+                    F.lit(leg.name).alias("leg"), F.lit(str(self.ctx.get("business_date", ""))).alias("business_date")]
+            written: dict[str, str] = {}
+            for cat, frame in (("consolidated", df), ("consolidated_exceptions", exc)):
+                sink: Optional[SinkConfig] = getattr(output, cat)
+                if sink is None:
+                    continue
+                sink_r = SinkConfig.model_validate(deep_render(sink.model_dump(), {**self.ctx, "leg": leg.name, "category": cat}))
+                sink_r = _rebuild(sink_r, bind_sink(self.spark, sink_r))
+                write_sink(self.spark, frame.select(*meta, "*", F.current_timestamp().alias("recon_ts")), sink_r)
+                written[cat] = sink_r.path or sink_r.table or sink_r.topic or sink_r.tempview or sink_r.connector.value
+            m["written"] = written
+            self._emit("LEG_METRICS", stage=name, status="COMPLETED", metrics=m)
+        return m
+
     @staticmethod
     def _has_sink(o: OutputConfig) -> bool:
         return any(getattr(o, c) is not None for c in SINK_CATEGORIES)
@@ -231,7 +267,7 @@ class ReconRunner:
     def _summary(self, status: str, error: Optional[str] = None, failed_stage: Optional[str] = None) -> dict[str, Any]:
         started = self.started_at
         dur = (utcnow() - started).total_seconds() if started else None
-        datasets, legs, stages = {}, {}, []
+        datasets, legs, stages, consolidated = {}, {}, [], {}
         for st in repo.get_stages(self.run_id):
             m = st.get("metrics") or {}
             stages.append({"name": st["name"], "status": st["status"], "duration_seconds": st.get("duration_seconds")})
@@ -239,6 +275,8 @@ class ReconRunner:
                 datasets[st["name"].split(":", 1)[1]] = {"rows": m.get("rows"), "duration_seconds": st.get("duration_seconds")}
             elif st["kind"] == "leg" and "matched" in m:
                 legs[st["name"].split(":", 1)[1]] = {k: v for k, v in m.items() if k not in ("checkpoint_path",)}
+            elif st["kind"] == "consolidate" and "anchor_records" in m:
+                consolidated[st["name"].split(":", 1)[1]] = m
         totals = {k: sum(l.get(k, 0) or 0 for l in legs.values())
                   for k in ("matched", "mismatched", "forward_unmatched", "backward_unmatched", "exceptions")}
         return jsonable({
@@ -246,7 +284,7 @@ class ReconRunner:
             "run_id": self.run_id, "attempt": self.run["attempt"], "status": status,
             "business_date": str(self.ctx.get("business_date") or ""), "started_at": started,
             "ended_at": utcnow(), "duration_seconds": dur, "datasets": datasets, "legs": legs,
-            "totals": totals, "stages": stages, "error": error, "failed_stage": failed_stage,
+            "totals": totals, "stages": stages, "consolidated": consolidated, "error": error, "failed_stage": failed_stage,
             "spark_app_id": getattr(self, "spark_app_id", None),
         })
 
@@ -277,7 +315,7 @@ class ReconRunner:
         buf, writer, header = io.StringIO(), None, None
         n = 0
         for leg_name, res in self.leg_results.items():
-            leg = self.cfg.leg(leg_name)
+            leg = self.pair_cfg.get(leg_name) or self.cfg.leg(leg_name)
             exc = build_outputs(leg, res, self.ctx, "compact")["exceptions"]
             if exc is None:
                 continue
@@ -350,6 +388,9 @@ class ReconRunner:
                        stages=[n for n, _, _ in plan], business_date=str(self.ctx.get("business_date") or ""))
             if self.spark is None:
                 self.spark = build_spark(f"{self.s.spark_app_prefix}-{self.cfg.recon_id}-{self.run_id[-8:]}", self.cfg.spark_conf, self.s)
+            from ..fuzzy import register_spark
+
+            register_spark(self.spark)  # fuzzy_score() for dataset filters, derived columns and leg conditions
             self.spark_app_id = self.spark.sparkContext.applicationId
             repo.update_run(self.run_id, spark_app_id=self.spark_app_id)
             hb.start()
@@ -375,7 +416,12 @@ class ReconRunner:
                 if self.s.debug_fail_stage and self.s.debug_fail_stage == name and not resume:
                     raise RuntimeError(f"debug failure injected at {name}")
                 restore = ckpt if (done and ckpt) else None
-                if kind == "dataset":
+                if kind == "consolidate":
+                    m = self._consolidate_stage(name, obj, write=not done)
+                    if done:
+                        self._emit("STAGE_SKIPPED", stage=name, status="RESTORED", reason="views rebuilt from legs")
+                        continue
+                elif kind == "dataset":
                     m = self._dataset_stage(name, obj, restore)
                 elif kind == "leg":
                     m = self._leg_stage(name, obj, restore)

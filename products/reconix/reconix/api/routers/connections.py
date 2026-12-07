@@ -221,6 +221,11 @@ async def dataset_columns(body: DatasetColumnsIn, _: str = Depends(require_api_k
     except TemplateRenderError as e:
         raise HTTPException(422, f"cannot render dataset: {e}")
     c = r.get("connector")
+    if c == "bank_statement":  # statements always have the same transaction columns
+        from ...statements import SPARK_SCHEMA
+
+        cols = [{"name": p.split()[0], "type": p.split()[1].lower()} for p in (x.strip() for x in SPARK_SCHEMA.split(", "))]
+        return {"columns": _apply_shape(cols, r), "note": "Bank statement columns (the same for every statement format)"}
     if c in ("tempview", "sql", "table", "spark_format", "custom") or not r.get("connection"):
         # columns of SQL over other datasets are only known at run time: suggest columns of referenced datasets
         refs = [d["name"] for d in cfg.get("datasets") or []

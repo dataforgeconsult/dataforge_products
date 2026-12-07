@@ -9,6 +9,7 @@
   * spark_format  - any Spark datasource: mongodb, cassandra, elasticsearch, snowflake, bigquery, redshift ...
   * http          - small REST/JSON endpoints (fetched on driver)
   * custom        - python plugin returning a DataFrame
+  * bank_statement- PDF / Word / CSV / Excel / MT940 / CAMT.053 / OFX statements, parsed into transaction rows
 """
 from __future__ import annotations
 
@@ -157,6 +158,33 @@ def read_http(spark, ds: DatasetConfig, ctx: dict[str, Any]):
     return reader.json(rdd)
 
 
+def read_bank_statement(spark, ds: DatasetConfig, ctx: dict[str, Any]):
+    """Statements are small: the files are fetched through Spark (any filesystem it can reach: local/NFS, S3,
+    StorageGRID, ADLS, GCS, HDFS), parsed on the driver and returned as one row per transaction."""
+    from decimal import Decimal
+
+    from .. import statements
+    from ..config.models import StatementOptions
+
+    opts = ds.statement or StatementOptions()
+    paths = ds.path if isinstance(ds.path, list) else [ds.path]
+    files = []
+    for p in paths:
+        reader = spark.read.format("binaryFile").option("recursiveFileLookup", "true")
+        for r in reader.load(p).select("path", "content").collect():
+            name = r["path"].rsplit("/", 1)[-1]
+            if name.startswith((".", "_")):
+                continue
+            files.append((name, bytes(r["content"])))
+    if not files:
+        raise ValueError(f"dataset '{ds.name}': no statement files found at {paths}")
+    rows, summary = statements.read_statements(files, opts)
+    log.info("dataset %s: statements %s", ds.name, summary)
+    cols = statements.COLUMNS
+    data = [tuple((Decimal(str(r[c])) if isinstance(r[c], Decimal) else r[c]) for c in cols) for r in rows]
+    return spark.createDataFrame(data, statements.SPARK_SCHEMA)
+
+
 def read_custom(spark, ds: DatasetConfig, ctx: dict[str, Any]):
     return load_plugin(ds.plugin)(spark=spark, config=ds, context=ctx)
 
@@ -171,6 +199,7 @@ READERS: dict[ConnectorType, Callable] = {
     ConnectorType.spark_format: read_spark_format,
     ConnectorType.http: read_http,
     ConnectorType.custom: read_custom,
+    ConnectorType.bank_statement: read_bank_statement,
 }
 
 

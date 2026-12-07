@@ -384,3 +384,15 @@ The installed edition (`evaluation`, `essentials`, `professional`, `enterprise`)
  "feature": "active_recons", "edition": "essentials", "edition_name": "Essentials"}
 ```
 `code` is one of `edition_limit`, `connector_not_in_edition`, `feature_not_in_edition`, `licence_expired`. See [EDITIONS.md](EDITIONS.md).
+
+## Uploads, statements and fuzzy matching
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/uploads/options` | Destinations: the Reconix server (with its size limit), saved file stores and databases |
+| POST | `/api/v1/uploads` | Multipart: `file`, `destination` (`server`, `connection`, `database`), `connection`, `bucket`, `folder`, `table`, `mode` (`create`, `replace`, `append`), `kind` (`data`, `statement`), `dataset_name`, `sheet`, `statement` (JSON reading options and filters). Returns `stored`, a ready `dataset` definition and a `preview`. `413` above the size limit, `409` when the table exists in `create` mode |
+| POST | `/api/v1/statements/preview` | Multipart `file` + `statement` options: parsed transactions after the filters, ranked by the fuzzy search; nothing is stored |
+| POST | `/api/v1/statements/preview-stored` | `{connection?, bucket?, path, statement}`: the same for a stored statement (server upload folder or a file-store connection) |
+| POST | `/api/v1/fuzzy/score` | `{a, b}`: similarity of two texts by each fuzzy method |
+
+Run summaries of legs with additional sources carry `consolidated.<leg>`: `anchor_records`, `all_matched`, `partial`, `mismatched`, `unmatched`, `duplicates`, `all_matched_rate` and per-source status counts. See [SOURCES_AND_STATEMENTS.md](SOURCES_AND_STATEMENTS.md).
